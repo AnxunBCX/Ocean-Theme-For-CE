@@ -423,7 +423,7 @@ public final class OceanThemeInstaller {
         }
     }
 
-    /// Resolves supported OpenPCL title artwork and applies caller-provided palette opacity.
+    /// Resolves supported OpenPCL title artwork, reuses matching decoded images, and applies palette opacity.
     static void updateTitleThemeImage(ImageView imageView, int themeId, double opacity) {
         @Nullable URL resource = (themeId >= 5 && themeId <= 13) || themeId == 42
                 ? OceanThemeInstaller.class.getResource("themes/" + themeId + ".png")
@@ -433,7 +433,12 @@ public final class OceanThemeInstaller {
             imageView.setVisible(false);
             return;
         }
-        imageView.setImage(new Image(resource.toExternalForm(), false));
+        String resourceUrl = resource.toExternalForm();
+        @Nullable Image currentImage = imageView.getImage();
+        @Nullable String currentImageUrl = currentImage == null ? null : currentImage.getUrl();
+        if (!resourceUrl.equals(currentImageUrl)) {
+            imageView.setImage(new Image(resourceUrl, false));
+        }
         imageView.setOpacity(opacity);
         imageView.setVisible(true);
     }

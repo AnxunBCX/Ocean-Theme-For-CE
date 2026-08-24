@@ -1,6 +1,7 @@
 package dev.hmclce.oceantheme;
 
 import dev.hmclce.oceantheme.animation.FxTestSupport;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.image.WritableImage;
 import org.jetbrains.annotations.NotNullByDefault;
@@ -24,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /// Verifies packaged OpenPCL title assets and the JavaFX image rendering contract.
@@ -97,6 +99,22 @@ final class OceanTitleThemeAssetTest {
             assertTrue(imageView.getImage().getUrl().endsWith("/themes/42.png"));
             assertTrue(imageView.isVisible());
             assertEquals(0.61, imageView.getOpacity());
+        });
+    }
+
+    /// Verifies an opacity-only refresh preserves the already decoded title image instance.
+    @Test
+    void reusesTitleImageWhenOnlyOpacityChanges() throws InterruptedException {
+        FxTestSupport.onFxThread(() -> {
+            ImageView imageView = new ImageView();
+            OceanThemeInstaller.updateTitleThemeImage(imageView, 42, 0.37);
+            Image original = Objects.requireNonNull(imageView.getImage());
+
+            OceanThemeInstaller.updateTitleThemeImage(imageView, 42, 0.61);
+
+            assertSame(original, imageView.getImage());
+            assertEquals(0.61, imageView.getOpacity());
+            assertTrue(imageView.isVisible());
         });
     }
 

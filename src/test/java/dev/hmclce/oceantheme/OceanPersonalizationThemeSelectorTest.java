@@ -1,11 +1,14 @@
 package dev.hmclce.oceantheme;
 
 import dev.hmclce.oceantheme.animation.FxTestSupport;
+import javafx.geometry.Bounds;
 import javafx.scene.Node;
 import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Labeled;
 import javafx.scene.control.RadioButton;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.StackPane;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Unmodifiable;
 import org.junit.jupiter.api.BeforeAll;
@@ -16,6 +19,7 @@ import java.lang.reflect.Method;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -127,6 +131,56 @@ final class OceanPersonalizationThemeSelectorTest {
 
             assertTrue(customPanel.isVisible());
             assertTrue(customPanel.isManaged());
+        });
+    }
+
+    /// Verifies the styled fourth selector row stays inside its grid and above the custom controls.
+    @Test
+    void fourthThemeRowDoesNotOverlapTheCustomPanel() throws InterruptedException {
+        OceanThemeService.initialize(dataDirectory);
+        OceanThemeService.applyTheme(14);
+
+        FxTestSupport.onFxThread(() -> {
+            Node selector = createThemeSelector();
+            StackPane root = new StackPane(selector);
+            root.getStyleClass().add("ocean-theme-root");
+            root.getStylesheets().add(Objects.requireNonNull(
+                    OceanPersonalizationThemeSelectorTest.class.getResource(
+                            "/dev/hmclce/oceantheme/ocean-theme.css")).toExternalForm());
+            new Scene(root, 720, 300);
+            root.applyCss();
+            selector.autosize();
+            root.autosize();
+            root.layout();
+
+            @Unmodifiable List<Node> nodes = descendants(selector).stream().toList();
+            GridPane grid = nodes.stream()
+                    .filter(GridPane.class::isInstance)
+                    .map(GridPane.class::cast)
+                    .filter(candidate -> candidate.getStyleClass().contains("ocean-crk-theme-grid"))
+                    .findFirst()
+                    .orElseThrow();
+            Node customPanel = nodes.stream()
+                    .filter(node -> node.getStyleClass().contains("ocean-crk-custom-panel"))
+                    .findFirst()
+                    .orElseThrow();
+            @Unmodifiable List<RadioButton> fourthRow = nodes.stream()
+                    .filter(RadioButton.class::isInstance)
+                    .map(RadioButton.class::cast)
+                    .filter(button -> Integer.valueOf(3).equals(GridPane.getRowIndex(button)))
+                    .toList();
+
+            assertEquals(4, fourthRow.size());
+            Bounds gridBounds = Objects.requireNonNull(grid.localToScene(grid.getLayoutBounds()));
+            Bounds customBounds = Objects.requireNonNull(
+                    customPanel.localToScene(customPanel.getBoundsInLocal()));
+            for (RadioButton button : fourthRow) {
+                Bounds buttonBounds = Objects.requireNonNull(button.localToScene(button.getBoundsInLocal()));
+                assertTrue(gridBounds.contains(buttonBounds),
+                        () -> button.getText() + " exceeds grid " + gridBounds + " with " + buttonBounds);
+                assertTrue(buttonBounds.getMaxY() <= customBounds.getMinY(),
+                        () -> button.getText() + " overlaps custom panel: " + buttonBounds + " vs " + customBounds);
+            }
         });
     }
 

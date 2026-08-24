@@ -1056,7 +1056,7 @@
     -fx-border-radius: 3px;
 }
 
-/* Ocean Theme CRK theme matrix. The exact 3x5 arrangement is created in Java; these
+/* Ocean Theme CRK theme matrix. The exact 4x4 arrangement is created in Java; these
  * rules reproduce CRK's compact radio controls while using PayCat colors. */
 .ocean-crk-basic-body {
     -fx-spacing: 12px;
@@ -1067,8 +1067,8 @@
 }
 
 .ocean-crk-theme-grid {
-    -fx-min-height: 90px;
-    -fx-pref-height: 90px;
+    -fx-min-height: 120px;
+    -fx-pref-height: 120px;
     -fx-alignment: center-left;
 }
 
