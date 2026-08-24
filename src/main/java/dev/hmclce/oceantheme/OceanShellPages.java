@@ -142,6 +142,7 @@ import org.jackhuang.hmcl.util.i18n.SupportedLocale;
 import org.jackhuang.hmcl.util.platform.SystemInfo;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.Unmodifiable;
 
 @NotNullByDefault
 public final class OceanShellPages {
@@ -2941,14 +2942,9 @@ public final class OceanShellPages {
         return URLEncoder.encode(value.trim().replace(" ", ".."), StandardCharsets.UTF_8).replace("+", "%20");
     }
 
-    /**
-     * Builds the CRK theme selector while delegating all palette calculation to
-     * {@link OceanThemeService}.  The order and row labels intentionally match
-     * the Ocean Theme CRK personalization page rather than the PayCat implementation's
-     * internal data order.
-     */
+    /// Builds a balanced four-by-four OpenPCL selector while delegating palette calculation to the theme service.
     private static Node createCrkThemeSelector() {
-        List<OceanThemeService.Theme> themes = OceanThemeService.themes();
+        @Unmodifiable List<OceanThemeService.Theme> themes = OceanThemeService.themes();
         ToggleGroup group = new ToggleGroup();
         GridPane grid = new GridPane();
         grid.getStyleClass().add("ocean-crk-theme-grid");
@@ -2956,27 +2952,21 @@ public final class OceanShellPages {
         grid.setVgap(0.0);
         grid.setMaxWidth(Double.MAX_VALUE);
 
-        ColumnConstraints labelColumn = new ColumnConstraints();
-        grid.getColumnConstraints().add(labelColumn);
-        for (int column = 0; column < 5; column++) {
+        for (int column = 0; column < 4; column++) {
             ColumnConstraints choiceColumn = new ColumnConstraints();
             choiceColumn.setHgrow(Priority.ALWAYS);
             grid.getColumnConstraints().add(choiceColumn);
         }
-        for (int row = 0; row < 3; row++) {
+        for (int row = 0; row < 4; row++) {
             RowConstraints constraints = new RowConstraints(30.0, 30.0, 30.0);
             grid.getRowConstraints().add(constraints);
         }
 
-        Label normalLabel = new Label("主题");
-        normalLabel.getStyleClass().add("ocean-crk-theme-label");
-        GridPane.setMargin(normalLabel, new Insets(0.0, 20.0, 0.0, 0.0));
-        grid.add(normalLabel, 0, 0);
-
-        int[][] ids = {
-                {0, 1, 2, 3, 4},
-                {5, 12, 6, 7, 13},
-                {8, 9, 10, 11, 14}
+        int @Unmodifiable [] @Unmodifiable [] ids = {
+                {0, 1, 2, 3},
+                {4, 5, 12, 6},
+                {7, 13, 8, 9},
+                {10, 11, 14, 42}
         };
         List<RadioButton> buttons = new ArrayList<>();
         for (int row = 0; row < ids.length; row++) {
@@ -2985,10 +2975,7 @@ public final class OceanShellPages {
                 OceanThemeService.Theme theme = themes.stream()
                         .filter(candidate -> candidate.id() == id)
                         .findFirst()
-                        .orElse(null);
-                if (theme == null) {
-                    continue;
-                }
+                        .orElseThrow(() -> new IllegalStateException("Missing OpenPCL theme definition " + id));
                 RadioButton choice = new RadioButton(theme.name());
                 choice.setToggleGroup(group);
                 choice.setUserData(id);
@@ -3006,11 +2993,11 @@ public final class OceanShellPages {
                     // so no page/node reconstruction is needed here.
                 });
                 buttons.add(choice);
-                grid.add(choice, column + 1, row);
+                grid.add(choice, column, row);
             }
         }
 
-        int selectedId = Math.max(0, Math.min(OceanThemeService.currentThemeId(), 14));
+        int selectedId = OceanThemeService.currentThemeId();
         for (RadioButton button : buttons) {
             if (Integer.valueOf(selectedId).equals(button.getUserData())) {
                 button.setSelected(true);

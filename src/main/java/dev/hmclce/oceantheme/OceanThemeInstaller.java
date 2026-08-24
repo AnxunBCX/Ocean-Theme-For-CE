@@ -399,6 +399,7 @@ public final class OceanThemeInstaller {
         }
     }
 
+    /// Creates the title artwork view using the engine metadata for the current palette.
     private static ImageView createTitleThemeImage() {
         ImageView imageView = new ImageView();
         imageView.setId(TITLE_THEME_IMAGE_ID);
@@ -408,20 +409,23 @@ public final class OceanThemeInstaller {
         imageView.setPreserveRatio(false);
         imageView.setSmooth(true);
         imageView.setFitHeight(48.0);
-        OceanThemeInstaller.updateTitleThemeImage(imageView, OceanThemeService.currentThemeId());
+        OceanThemeInstaller.updateTitleThemeImage(
+                imageView, OceanThemeService.currentThemeId(), OceanThemeService.currentTitleImageOpacity());
         return imageView;
     }
 
-    static void refreshTitleThemeImages(Decorator decorator, int themeId) {
+    /// Refreshes every installed title artwork view with resolved palette image metadata.
+    static void refreshTitleThemeImages(Decorator decorator, int themeId, double opacity) {
         for (Node node : decorator.getRoot().lookupAll("#" + TITLE_THEME_IMAGE_ID)) {
             if (node instanceof ImageView imageView) {
-                OceanThemeInstaller.updateTitleThemeImage(imageView, themeId);
+                OceanThemeInstaller.updateTitleThemeImage(imageView, themeId, opacity);
             }
         }
     }
 
-    private static void updateTitleThemeImage(ImageView imageView, int themeId) {
-        URL resource = themeId >= 5 && themeId <= 13
+    /// Resolves supported OpenPCL title artwork and applies caller-provided palette opacity.
+    static void updateTitleThemeImage(ImageView imageView, int themeId, double opacity) {
+        @Nullable URL resource = (themeId >= 5 && themeId <= 13) || themeId == 42
                 ? OceanThemeInstaller.class.getResource("themes/" + themeId + ".png")
                 : null;
         if (resource == null) {
@@ -430,7 +434,7 @@ public final class OceanThemeInstaller {
             return;
         }
         imageView.setImage(new Image(resource.toExternalForm(), false));
-        imageView.setOpacity(themeId == 13 ? 0.25 : 0.50);
+        imageView.setOpacity(opacity);
         imageView.setVisible(true);
     }
 

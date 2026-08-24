@@ -141,6 +141,11 @@ final class OceanThemeService {
         return themeId;
     }
 
+    /// Returns the engine-resolved title-image opacity for the current palette.
+    static double currentTitleImageOpacity() {
+        return OpenPclThemeEngine.calculate(currentRequest()).titleImageOpacity();
+    }
+
     /// Returns the stored custom hue.
     static int customHue() {
         return customHue;
@@ -342,7 +347,8 @@ final class OceanThemeService {
 
         applyPaletteStyle(decorator, palette);
         if (updateTitleImageState(root, palette.titleImageId(), palette.titleImageOpacity())) {
-            OceanThemeInstaller.refreshTitleThemeImages(decorator, palette.titleImageId());
+            OceanThemeInstaller.refreshTitleThemeImages(
+                    decorator, palette.titleImageId(), palette.titleImageOpacity());
         }
         synchronizeSpecialEffects();
     }
