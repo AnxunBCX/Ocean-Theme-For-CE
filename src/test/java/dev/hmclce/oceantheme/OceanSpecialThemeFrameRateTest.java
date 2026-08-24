@@ -1,6 +1,7 @@
 package dev.hmclce.oceantheme;
 
 import org.jetbrains.annotations.NotNullByDefault;
+import org.jetbrains.annotations.Unmodifiable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -112,6 +113,8 @@ final class OceanSpecialThemeFrameRateTest {
                 ".ocean-theme-root.ocean-palette-active .jfx-tool-bar");
         String decorator = ruleContaining(css,
                 ".ocean-theme-root.ocean-palette-active .jfx-decorator-content-container");
+        String shellPage = ruleContaining(css,
+                ".ocean-theme-root.ocean-palette-active .ocean-shell-page");
         String shellContent = ruleContaining(css,
                 ".ocean-theme-root.ocean-palette-active .ocean-shell-content");
         String launchCanvas = ruleContaining(css,
@@ -121,6 +124,10 @@ final class OceanSpecialThemeFrameRateTest {
         assertFalse(toolbar.contains("-ocean-title-left"));
         assertTrue(decorator.contains("-fx-background-color: -ocean-page-background;"));
         assertFalse(decorator.contains("-ocean-bg-start"));
+        assertTrue(shellPage.contains("-fx-background-color: -ocean-page-background;"));
+        assertFalse(shellPage.contains("-ocean-bg-start"));
+        assertFalse(shellPage.contains("-ocean-bg-end"));
+        assertFalse(shellPage.contains("linear-gradient"));
         assertTrue(shellContent.contains("-fx-background-color: -ocean-page-background;"));
         assertFalse(shellContent.contains("linear-gradient"));
         assertTrue(launchCanvas.contains("-fx-background-color: -ocean-page-background;"));
@@ -136,12 +143,22 @@ final class OceanSpecialThemeFrameRateTest {
 
         assertTrue(style.contains("-ocean-title-background: linear-gradient(to right,"));
         assertTrue(style.contains("-ocean-page-background: linear-gradient(from 90% 0% to 10% 100%,"));
-        assertTrue(style.contains("-ocean-title-left: "));
-        assertTrue(style.contains("-ocean-title-mid-left: "));
-        assertTrue(style.contains("-ocean-title-mid-right: "));
-        assertTrue(style.contains("-ocean-title-right: "));
-        assertTrue(style.contains("-ocean-bg-start: "));
-        assertTrue(style.contains("-ocean-bg-end: "));
+        for (String variable : List.of(
+                "-fx-accent", "-fx-focus-color", "-fx-faint-focus-color",
+                "-ocean-accent", "-ocean-accent-dark", "-ocean-accent-light",
+                "-ocean-sidebar", "-ocean-card", "-ocean-text",
+                "-ocean-accent-transparent-04", "-ocean-accent-transparent-10",
+                "-ocean-accent-transparent-50", "-ocean-card-transparent-50",
+                "-ocean-card-transparent-80", "-ocean-text-transparent-38",
+                "-ocean-text-transparent-62", "-ocean-text-transparent-78",
+                "-ocean-color-6-transparent-50", "-ocean-color-6-transparent-80",
+                "-ocean-color-7-transparent-80", "-ocean-color-8-transparent-01",
+                "-ocean-color-8-transparent-20", "-ocean-color-8-transparent-47",
+                "-ocean-title-left", "-ocean-title-mid-left", "-ocean-title-mid-right",
+                "-ocean-title-right", "-ocean-bg-start", "-ocean-bg-end")) {
+            assertTrue(style.contains(variable + ": "),
+                    () -> "missing compatibility variable " + variable);
+        }
         for (int index = 1; index <= 8; index++) {
             assertTrue(style.contains("-ocean-color-" + index + ": "),
                     "missing compatibility color " + index);
@@ -155,7 +172,7 @@ final class OceanSpecialThemeFrameRateTest {
     }
 
     /// Extracts all gradient stop percentages while ignoring percentages in the direction vector.
-    private static List<String> stopPercentages(String gradient) {
+    private static @Unmodifiable List<String> stopPercentages(String gradient) {
         int stopsStart = gradient.indexOf(',');
         Matcher matcher = STOP_PERCENTAGE.matcher(gradient.substring(stopsStart + 1));
         return matcher.results().map(result -> result.group(1)).toList();
