@@ -25,6 +25,15 @@ The package is created at `build/npl/dev.hmclce.oceantheme-v1.0.0.npl`.
 
 Install the `.npl` from the GitHub Release through the HMCL CE plugin manager, then restart HMCL CE.
 
+## Plugin integration
+
+Ocean Theme supports third-party pages registered through HMCL CE's standard
+`PluginContext.registerSidebarPage(...)` API. When Ocean Theme is enabled, it
+shows these entries in the `More` sidebar after `Lobby` and loads their JavaFX
+content in the right-hand area. The supported integration path, schema-v4
+requirements, and the compatibility status of Ocean's internal APIs are in the
+[Wiki](https://github.com/AnxunBCX/Ocean-Theme-For-CE/wiki).
+
 ## License and Attribution
 
 Ocean Theme is released under the [MIT License](LICENSE). Its source and visual design reference [Plain Craft Launcher (PCL)](https://github.com/Meloong-Git/PCL) and [PCL2-Nex](https://github.com/PCL-Nex-Developer/PCL2-Nex). Their rights remain with their respective owners; see [NOTICE](NOTICE) for the full acknowledgement. Ocean Theme is independent software and is neither an official PCL/PCL2-Nex release nor endorsed by either project.
