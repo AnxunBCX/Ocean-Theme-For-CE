@@ -6,10 +6,13 @@ import javafx.animation.PauseTransition;
 import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
+import javafx.scene.Node;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.StackPane;
 import org.jackhuang.hmcl.ui.Controllers;
+import org.jackhuang.hmcl.ui.construct.Navigator;
 import org.jackhuang.hmcl.ui.decorator.Decorator;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
@@ -23,6 +26,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.nio.file.Path;
 import java.util.Objects;
+import java.util.Stack;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -33,6 +37,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -295,6 +300,156 @@ final class OceanThemeLifecycleTest {
         });
     }
 
+    /// Verifies rebuilt navigation artwork follows decorator-published temporary metadata.
+    @Test
+    void rebuiltNavigationUsesPublishedTemporaryTitleImageState(@TempDir Path dataDirectory)
+            throws InterruptedException {
+        activatePlugin(dataDirectory);
+
+        FxTestSupport.onFxThread(() -> {
+            Decorator decorator = createShellDecorator();
+            OceanThemeService.applyTheme(42);
+            OceanThemeService.applyToDecorator(decorator);
+            BorderPane originalNavigation = rebuildNavigation(decorator);
+            ImageView originalImage = navigationTitleImage(originalNavigation);
+            assertTrue(imageUrl(originalImage).endsWith("/themes/42.png"));
+
+            OceanThemeService.previewTemporaryPalette(210, 80, 0, false);
+            assertNull(originalImage.getImage());
+            assertFalse(originalImage.isVisible());
+
+            BorderPane rebuiltNavigation = rebuildNavigation(decorator);
+            ImageView rebuiltImage = navigationTitleImage(rebuiltNavigation);
+            assertNull(rebuiltImage.getImage(),
+                    "navigation rebuilt during a no-image preview must not resurrect persisted artwork");
+            assertFalse(rebuiltImage.isVisible());
+
+            OceanThemeService.restoreSelectedPalette();
+
+            assertTrue(imageUrl(originalImage).endsWith("/themes/42.png"));
+            assertTrue(imageUrl(rebuiltImage).endsWith("/themes/42.png"));
+            assertTrue(originalImage.isVisible());
+            assertTrue(rebuiltImage.isVisible());
+            BorderPane restoredNavigation = rebuildNavigation(decorator);
+            assertTrue(imageUrl(navigationTitleImage(restoredNavigation)).endsWith("/themes/42.png"));
+        });
+    }
+
+    /// Verifies navigation created before root publication falls back to persistent metadata.
+    @Test
+    void navigationWithoutPublishedMetadataUsesPersistentTitleImage(@TempDir Path dataDirectory)
+            throws InterruptedException {
+        activatePlugin(dataDirectory);
+
+        FxTestSupport.onFxThread(() -> {
+            OceanThemeService.applyTheme(42);
+            Decorator decorator = createShellDecorator();
+
+            ImageView imageView = navigationTitleImage(rebuildNavigation(decorator));
+
+            assertTrue(imageUrl(imageView).endsWith("/themes/42.png"));
+            assertTrue(imageView.isVisible());
+            assertEquals(OceanThemeService.currentTitleImageOpacity(), imageView.getOpacity());
+        });
+    }
+
+    /// Verifies FX-thread disable replaces an already published preview with the persistent palette.
+    @Test
+    void fxThreadDisableRestoresPublishedTemporaryPalette(@TempDir Path dataDirectory)
+            throws InterruptedException {
+        OceanThemePlugin plugin = activatePlugin(dataDirectory);
+
+        FxTestSupport.onFxThread(() -> {
+            Decorator decorator = createDecoratorWithTitleImage();
+            OceanThemeService.applyTheme(42);
+            OceanThemeService.applyToDecorator(decorator);
+            String persistentStyle = decorator.getRoot().getStyle();
+
+            OceanThemeService.previewWhiteoutPalette();
+            assertNotEquals(persistentStyle, decorator.getRoot().getStyle());
+            assertNull(titleImage(decorator).getImage());
+
+            plugin.onDisable();
+
+            assertEquals(persistentStyle, decorator.getRoot().getStyle());
+            assertTrue(titleImageUrl(decorator).endsWith("/themes/42.png"));
+            assertNull(currentTimeline(), "disable restoration must not restart special effects");
+            assertFalse(temporaryPaletteActive());
+        });
+    }
+
+    /// Verifies off-FX disable queues exactly one persistent restoration without animation.
+    @Test
+    void offFxDisableRestoresPublishedTemporaryPalette(@TempDir Path dataDirectory)
+            throws InterruptedException {
+        OceanThemePlugin plugin = activatePlugin(dataDirectory);
+        AtomicReference<@Nullable Decorator> decorator = new AtomicReference<>();
+        AtomicReference<@Nullable String> persistentStyle = new AtomicReference<>();
+        FxTestSupport.onFxThread(() -> {
+            Decorator current = createDecoratorWithTitleImage();
+            OceanThemeService.applyTheme(42);
+            OceanThemeService.applyToDecorator(current);
+            persistentStyle.set(current.getRoot().getStyle());
+            OceanThemeService.previewWhiteoutPalette();
+            assertNull(titleImage(current).getImage());
+            decorator.set(current);
+        });
+
+        plugin.onDisable();
+
+        FxTestSupport.onFxThread(() -> {
+            Decorator current = Objects.requireNonNull(decorator.get());
+            assertEquals(persistentStyle.get(), current.getRoot().getStyle());
+            assertTrue(titleImageUrl(current).endsWith("/themes/42.png"));
+            assertNull(currentTimeline(), "queued disable restoration must leave the Timeline released");
+            assertFalse(temporaryPaletteActive());
+        });
+    }
+
+    /// Verifies a stale disable restoration cannot overwrite a newer lifecycle publication.
+    @Test
+    void staleDisableRestoreCannotOverwriteNewLifecycleApply(@TempDir Path dataDirectory)
+            throws InterruptedException {
+        OceanThemePlugin plugin = activatePlugin(dataDirectory);
+        AtomicReference<@Nullable Decorator> decorator = new AtomicReference<>();
+        FxTestSupport.onFxThread(() -> {
+            Decorator current = createDecoratorWithTitleImage();
+            OceanThemeService.applyTheme(42);
+            OceanThemeService.applyToDecorator(current);
+            OceanThemeService.previewWhiteoutPalette();
+            assertNull(titleImage(current).getImage());
+            decorator.set(current);
+        });
+
+        CountDownLatch fxBlocked = new CountDownLatch(1);
+        CountDownLatch releaseFx = new CountDownLatch(1);
+        CountDownLatch inspected = new CountDownLatch(1);
+        AtomicReference<@Nullable String> inspectedImage = new AtomicReference<>();
+        blockFxQueue(fxBlocked, releaseFx);
+        try {
+            assertTrue(fxBlocked.await(10, TimeUnit.SECONDS), "JavaFX queue was not blocked");
+            Platform.runLater(() -> {
+                OceanThemeService.activate();
+                OceanThemeService.applyCurrent();
+            });
+            plugin.onDisable();
+            OceanThemeService.applyTheme(5);
+            Platform.runLater(() -> {
+                inspectedImage.set(nullableTitleImageUrl(Objects.requireNonNull(decorator.get())));
+                inspected.countDown();
+            });
+        } finally {
+            releaseFx.countDown();
+        }
+
+        assertTrue(inspected.await(10, TimeUnit.SECONDS), "new lifecycle publication was not inspected");
+        @Nullable String image = inspectedImage.get();
+        assertNotNull(image);
+        assertTrue(image != null && image.endsWith("/themes/5.png"),
+                "the old theme-42 disable restore overwrote the new lifecycle palette");
+        FxTestSupport.onFxThread(() -> assertNull(currentTimeline()));
+    }
+
     /// Initializes both services, enables the plugin, and drains its initial apply task.
     private static OceanThemePlugin activatePlugin(Path dataDirectory) throws InterruptedException {
         FxTestSupport.onFxThread(() -> {
@@ -333,6 +488,58 @@ final class OceanThemeLifecycleTest {
         } catch (ReflectiveOperationException exception) {
             throw new AssertionError("could not create isolated launcher decorator", exception);
         }
+    }
+
+    /// Creates an isolated decorator with a real initialized Ocean shell navigator.
+    private static Decorator createShellDecorator() {
+        try {
+            Class<?> unsafeClass = Class.forName("sun.misc.Unsafe");
+            Field singletonField = unsafeClass.getDeclaredField("theUnsafe");
+            singletonField.setAccessible(true);
+            Object unsafe = Objects.requireNonNull(singletonField.get(null));
+            Method allocateInstance = unsafeClass.getMethod("allocateInstance", Class.class);
+            Decorator decorator = (Decorator) Objects.requireNonNull(
+                    allocateInstance.invoke(unsafe, Decorator.class));
+            StackPane root = new StackPane();
+            Field rootField = Decorator.class.getDeclaredField("root");
+            rootField.setAccessible(true);
+            rootField.set(decorator, root);
+            Navigator navigator = new Navigator();
+            Field stackField = Navigator.class.getDeclaredField("stack");
+            stackField.setAccessible(true);
+            @SuppressWarnings("unchecked")
+            Stack<Node> pages = (Stack<Node>) Objects.requireNonNull(stackField.get(navigator));
+            pages.push(new OceanShellPage(
+                    OceanSection.LAUNCH, new StackPane(), new StackPane(), 280.0));
+            Field navigatorField = Decorator.class.getDeclaredField("navigator");
+            navigatorField.setAccessible(true);
+            navigatorField.set(decorator, navigator);
+            setCurrentDecorator(decorator);
+            return decorator;
+        } catch (ReflectiveOperationException exception) {
+            throw new AssertionError("could not create isolated shell decorator", exception);
+        }
+    }
+
+    /// Builds and attaches one navigation bar through the production decorator path.
+    private static BorderPane rebuildNavigation(Decorator decorator) {
+        BorderPane navigation = new BorderPane();
+        ((StackPane) decorator.getRoot()).getChildren().add(navigation);
+        OceanThemeInstaller.decorateNavigationBar(navigation, decorator, null, null);
+        return navigation;
+    }
+
+    /// Returns the title artwork created inside one rebuilt navigation bar.
+    private static ImageView navigationTitleImage(BorderPane navigation) {
+        return (ImageView) Objects.requireNonNull(
+                navigation.lookup("#ocean-title-theme-image"),
+                "rebuilt navigation has no title image");
+    }
+
+    /// Returns the required image URL from one title-artwork view.
+    private static String imageUrl(ImageView imageView) {
+        return Objects.requireNonNull(
+                Objects.requireNonNull(imageView.getImage(), "title artwork is hidden").getUrl());
     }
 
     /// Returns the title-image node installed in the supplied isolated decorator.

@@ -117,14 +117,18 @@ final class OceanThemeService {
     /// Whether a non-persisted preview currently owns the published CSS palette.
     private static volatile boolean temporaryPaletteActive;
 
+    /// Whether a temporary palette has reached the current decorator during this ownership period.
+    private static volatile boolean temporaryPalettePublished;
+
     /// Prevents construction of the static theme service.
     private OceanThemeService() {
     }
 
     /// Initializes persisted state for one plugin data directory.
     static void initialize(Path directory) {
-        stopAnimations();
+        deactivate(false);
         temporaryPaletteActive = false;
+        temporaryPalettePublished = false;
         stateFile = directory.resolve(FILE_NAME);
         resetState();
         try {
@@ -310,6 +314,7 @@ final class OceanThemeService {
             @Nullable Decorator decorator = currentDecorator();
             if (decorator != null && isActiveGeneration(generation)) {
                 publishPalette(decorator, palette);
+                temporaryPalettePublished = true;
             }
         });
     }
@@ -317,6 +322,7 @@ final class OceanThemeService {
     /// Restores the persisted selection after a temporary palette preview.
     static void restoreSelectedPalette() {
         temporaryPaletteActive = false;
+        temporaryPalettePublished = false;
         applyNow();
     }
 
@@ -575,6 +581,12 @@ final class OceanThemeService {
         return true;
     }
 
+    /// Returns immutable title-image metadata published on one decorator root, or `null` before publication.
+    static @Nullable TitleImageState publishedTitleImageState(Parent root) {
+        @Nullable Object state = root.getProperties().get(TITLE_IMAGE_STATE_KEY);
+        return state instanceof TitleImageState titleImageState ? titleImageState : null;
+    }
+
     /// Serializes one gradient offset as an unclamped percentage.
     private static String percentage(double offset) {
         return BigDecimal.valueOf(offset)
@@ -649,11 +661,39 @@ final class OceanThemeService {
 
     /// Disables lifecycle-owned publication and releases previews and theme animations.
     static void stopAnimations() {
+        deactivate(true);
+    }
+
+    /// Invalidates lifecycle work and optionally restores a temporary publication without reactivating effects.
+    private static void deactivate(boolean restorePublishedPalette) {
         lifecycleActive = false;
-        LIFECYCLE_GENERATION.incrementAndGet();
+        long generation = LIFECYCLE_GENERATION.incrementAndGet();
+        @Nullable PublishedPalette persistentPalette = restorePublishedPalette
+                && temporaryPaletteActive
+                && temporaryPalettePublished
+                && OceanThemeInstaller.isOceanMode()
+                ? publishedPalette(OpenPclThemeEngine.calculate(currentRequest()), darkMode)
+                : null;
         temporaryPaletteActive = false;
+        temporaryPalettePublished = false;
         stopCustomPreview();
         stopSpecialEffects();
+        if (persistentPalette != null) {
+            restoreAfterDeactivate(persistentPalette, generation);
+        }
+    }
+
+    /// Restores persistent CSS and artwork only while the captured inactive generation still owns shutdown.
+    private static void restoreAfterDeactivate(PublishedPalette palette, long generation) {
+        runOnFxThread(() -> {
+            if (!isInactiveGeneration(generation) || !OceanThemeInstaller.isOceanMode()) {
+                return;
+            }
+            @Nullable Decorator decorator = currentDecorator();
+            if (decorator != null && isInactiveGeneration(generation)) {
+                publishPalette(decorator, palette);
+            }
+        });
     }
 
     /// Allows lifecycle-owned publication and returns its new generation token.
@@ -724,6 +764,13 @@ final class OceanThemeService {
     static boolean isActiveGeneration(long generation) {
         return currentLifecycleGeneration() == generation
                 && lifecycleActive
+                && currentLifecycleGeneration() == generation;
+    }
+
+    /// Reports whether one captured generation still owns inactive lifecycle cleanup.
+    private static boolean isInactiveGeneration(long generation) {
+        return currentLifecycleGeneration() == generation
+                && !lifecycleActive
                 && currentLifecycleGeneration() == generation;
     }
 
@@ -1100,7 +1147,7 @@ final class OceanThemeService {
 
     /// Immutable title-image metadata stored on one decorator root.
     @NotNullByDefault
-    private record TitleImageState(
+    static record TitleImageState(
             /// OpenPCL image identifier, or the no-image sentinel.
             int imageId,
             /// OpenPCL title-image opacity.

@@ -377,7 +377,7 @@ public final class OceanThemeInstaller {
          * launcher brand. MainWindowPane reserves the 72px window-button area
          * outside this navigation node; offset by half of it to recover the
          * same whole-window centre. */
-        ImageView titleThemeImage = OceanThemeInstaller.createTitleThemeImage();
+        ImageView titleThemeImage = OceanThemeInstaller.createTitleThemeImage(decorator);
         HBox brand = OceanThemeInstaller.createBrand();
         HBox tabs = OceanThemeInstaller.createTabs(decorator, activeSection);
         tabs.setTranslateX(36.0);
@@ -399,8 +399,8 @@ public final class OceanThemeInstaller {
         }
     }
 
-    /// Creates the title artwork view using the engine metadata for the current palette.
-    private static ImageView createTitleThemeImage() {
+    /// Creates title artwork from decorator-published metadata or the persistent selection before publication.
+    private static ImageView createTitleThemeImage(Decorator decorator) {
         ImageView imageView = new ImageView();
         imageView.setId(TITLE_THEME_IMAGE_ID);
         imageView.getStyleClass().add("ocean-title-theme-image");
@@ -409,8 +409,15 @@ public final class OceanThemeInstaller {
         imageView.setPreserveRatio(false);
         imageView.setSmooth(true);
         imageView.setFitHeight(48.0);
-        OceanThemeInstaller.updateTitleThemeImage(
-                imageView, OceanThemeService.currentThemeId(), OceanThemeService.currentTitleImageOpacity());
+        @Nullable OceanThemeService.TitleImageState publishedState =
+                OceanThemeService.publishedTitleImageState(decorator.getRoot());
+        if (publishedState == null) {
+            OceanThemeInstaller.updateTitleThemeImage(
+                    imageView, OceanThemeService.currentThemeId(), OceanThemeService.currentTitleImageOpacity());
+        } else {
+            OceanThemeInstaller.updateTitleThemeImage(
+                    imageView, publishedState.imageId(), publishedState.opacity());
+        }
         return imageView;
     }
 
