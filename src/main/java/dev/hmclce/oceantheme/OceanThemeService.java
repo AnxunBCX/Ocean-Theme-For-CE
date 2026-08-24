@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Properties;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.atomic.AtomicLong;
 
 /// Publishes OpenPCL theme-engine palettes as JavaFX looked-up CSS colors.
 @NotNullByDefault
@@ -92,7 +93,7 @@ final class OceanThemeService {
 
     /// Coalesced custom preview, or `null` when no slider update is pending.
     @Nullable
-    private static PauseTransition customPreviewDelay;
+    private static volatile PauseTransition customPreviewDelay;
 
     /// OpenPCL-cadence rainbow publisher, or `null` when theme 12 is inactive.
     @Nullable
@@ -100,6 +101,9 @@ final class OceanThemeService {
 
     /// Whether lifecycle-owned palette publication and animations may run.
     private static volatile boolean lifecycleActive;
+
+    /// Monotonic identity separating callbacks queued by different plugin activations.
+    private static final AtomicLong LIFECYCLE_GENERATION = new AtomicLong();
 
     /// Process-level rainbow hue retained across timeline stops.
     private static int rainbowHue;
@@ -111,7 +115,7 @@ final class OceanThemeService {
     private static boolean rainbowInitialized;
 
     /// Whether a non-persisted preview currently owns the published CSS palette.
-    private static boolean temporaryPaletteActive;
+    private static volatile boolean temporaryPaletteActive;
 
     /// Prevents construction of the static theme service.
     private OceanThemeService() {
@@ -219,6 +223,10 @@ final class OceanThemeService {
 
     /// Updates one custom control in memory and coalesces the live preview.
     static void previewCustomValue(String key, int value) {
+        long generation = currentLifecycleGeneration();
+        if (!isActiveGeneration(generation)) {
+            return;
+        }
         if (!updateCustomValue(key, value)) {
             return;
         }
@@ -226,7 +234,7 @@ final class OceanThemeService {
         themeId = 14;
         autoApply = true;
         runOnFxThread(() -> {
-            if (!lifecycleActive || customPreviewDelay != null) {
+            if (!isActiveGeneration(generation) || customPreviewDelay != null) {
                 return;
             }
             PauseTransition delay = new PauseTransition(CUSTOM_PREVIEW_DELAY);
@@ -234,7 +242,9 @@ final class OceanThemeService {
             delay.setOnFinished(event -> {
                 if (customPreviewDelay == delay) {
                     customPreviewDelay = null;
-                    applyNow();
+                    if (isActiveGeneration(generation)) {
+                        applyNow(generation);
+                    }
                 }
             });
             delay.play();
@@ -258,7 +268,11 @@ final class OceanThemeService {
     /// Publishes an engine-calculated temporary custom or rainbow preview without persistence.
     static void previewTemporaryPalette(int hue, int saturation, int lightAdjust,
                                         boolean rainbowTitle) {
-        if (!lifecycleActive || !OceanThemeInstaller.isOceanMode()) {
+        long generation = currentLifecycleGeneration();
+        if (!isActiveGeneration(generation)) {
+            return;
+        }
+        if (!OceanThemeInstaller.isOceanMode()) {
             stopSpecialEffects();
             return;
         }
@@ -267,28 +281,34 @@ final class OceanThemeService {
                 clamp(saturation, 0, 100),
                 clamp(lightAdjust, -CUSTOM_LIGHT_NEUTRAL, CUSTOM_LIGHT_NEUTRAL),
                 rainbowTitle);
-        applyTemporaryPalette(publishedPalette(light, darkMode));
+        applyTemporaryPalette(publishedPalette(light, darkMode), generation);
     }
 
     /// Publishes a recoverable all-white preview without changing selected state.
     static void previewWhiteoutPalette() {
-        applyTemporaryPalette(PublishedPalette.whiteout());
+        long generation = currentLifecycleGeneration();
+        applyTemporaryPalette(PublishedPalette.whiteout(), generation);
     }
 
     /// Publishes one temporary palette on the JavaFX application thread.
-    private static void applyTemporaryPalette(PublishedPalette palette) {
-        if (!lifecycleActive || !OceanThemeInstaller.isOceanMode()) {
+    private static void applyTemporaryPalette(PublishedPalette palette, long generation) {
+        if (!isActiveGeneration(generation)) {
+            return;
+        }
+        if (!OceanThemeInstaller.isOceanMode()) {
             stopSpecialEffects();
             return;
         }
         temporaryPaletteActive = true;
         stopSpecialEffects();
         runOnFxThread(() -> {
-            if (!lifecycleActive || !temporaryPaletteActive || !OceanThemeInstaller.isOceanMode()) {
+            if (!isActiveGeneration(generation)
+                    || !temporaryPaletteActive
+                    || !OceanThemeInstaller.isOceanMode()) {
                 return;
             }
             @Nullable Decorator decorator = currentDecorator();
-            if (decorator != null) {
+            if (decorator != null && isActiveGeneration(generation)) {
                 publishPalette(decorator, palette);
             }
         });
@@ -302,33 +322,58 @@ final class OceanThemeService {
 
     /// Republishes the current theme when Ocean mode is active.
     static void applyCurrent() {
+        applyCurrent(currentLifecycleGeneration());
+    }
+
+    /// Republishes the current theme only for the captured lifecycle generation.
+    static void applyCurrent(long generation) {
+        if (!isActiveGeneration(generation)) {
+            return;
+        }
         if (!OceanThemeInstaller.isOceanMode()) {
             stopSpecialEffects();
             return;
         }
-        applyNow();
+        applyNow(generation);
     }
 
     /// Applies the current palette to the active decorator on the JavaFX thread.
     private static void applyNow() {
-        if (!lifecycleActive || !OceanThemeInstaller.isOceanMode()) {
+        applyNow(currentLifecycleGeneration());
+    }
+
+    /// Applies the current palette only while the captured lifecycle generation remains active.
+    private static void applyNow(long generation) {
+        if (!isActiveGeneration(generation)) {
+            return;
+        }
+        if (!OceanThemeInstaller.isOceanMode()) {
             stopSpecialEffects();
             return;
         }
         runOnFxThread(() -> {
-            if (!lifecycleActive || !OceanThemeInstaller.isOceanMode()) {
+            if (!isActiveGeneration(generation) || !OceanThemeInstaller.isOceanMode()) {
                 return;
             }
             @Nullable Decorator decorator = currentDecorator();
             if (decorator != null) {
-                applyToDecorator(decorator);
+                applyToDecorator(decorator, generation);
             }
         });
     }
 
     /// Calculates, maps, and atomically publishes the complete current CSS palette.
     static void applyToDecorator(Decorator decorator) {
-        if (!lifecycleActive || !OceanThemeInstaller.isOceanMode() || temporaryPaletteActive) {
+        applyToDecorator(decorator, currentLifecycleGeneration());
+    }
+
+    /// Publishes to one decorator only while the captured lifecycle generation remains active.
+    private static void applyToDecorator(Decorator decorator, long generation) {
+        if (!isActiveGeneration(generation)) {
+            return;
+        }
+        if (!OceanThemeInstaller.isOceanMode()
+                || temporaryPaletteActive) {
             stopSpecialEffects();
             return;
         }
@@ -337,6 +382,9 @@ final class OceanThemeService {
         }
         OpenPclThemeEngine.Palette light = OpenPclThemeEngine.calculate(currentRequest());
         PublishedPalette palette = publishedPalette(light, darkMode);
+        if (!isActiveGeneration(generation)) {
+            return;
+        }
         Parent root = decorator.getRoot();
 
         OceanThemeInstaller.updateBrightnessClass(decorator, darkMode);
@@ -350,8 +398,11 @@ final class OceanThemeService {
         }
         OceanThemeInstaller.addStyleClass(root, PALETTE_ACTIVE_CLASS);
 
+        if (!isActiveGeneration(generation)) {
+            return;
+        }
         publishPalette(decorator, palette);
-        synchronizeSpecialEffects();
+        synchronizeSpecialEffects(generation);
     }
 
     /// Publishes CSS and title-image metadata as one decorator-local palette state change.
@@ -599,19 +650,30 @@ final class OceanThemeService {
     /// Disables lifecycle-owned publication and releases previews and theme animations.
     static void stopAnimations() {
         lifecycleActive = false;
+        LIFECYCLE_GENERATION.incrementAndGet();
+        temporaryPaletteActive = false;
         stopCustomPreview();
         stopSpecialEffects();
     }
 
-    /// Allows lifecycle-owned publication and animations after the plugin is enabled.
-    static void activate() {
+    /// Allows lifecycle-owned publication and returns its new generation token.
+    static long activate() {
+        long generation = LIFECYCLE_GENERATION.incrementAndGet();
         lifecycleActive = true;
+        return generation;
     }
 
     /// Starts or stops the singleton OpenPCL-cadence rainbow Timeline for current state.
     private static void synchronizeSpecialEffects() {
-        if (!lifecycleActive
-                || themeId != OpenPclThemeEngine.RAINBOW_THEME_ID
+        synchronizeSpecialEffects(currentLifecycleGeneration());
+    }
+
+    /// Synchronizes theme animation only for the captured lifecycle generation.
+    private static void synchronizeSpecialEffects(long generation) {
+        if (!isActiveGeneration(generation)) {
+            return;
+        }
+        if (themeId != OpenPclThemeEngine.RAINBOW_THEME_ID
                 || temporaryPaletteActive
                 || !OceanThemeInstaller.isOceanMode()) {
             stopSpecialEffects();
@@ -622,27 +684,47 @@ final class OceanThemeService {
             return;
         }
         runOnFxThread(() -> {
-            if (!lifecycleActive
+            if (!isActiveGeneration(generation)
                     || specialThemeTimeline != null
                     || themeId != OpenPclThemeEngine.RAINBOW_THEME_ID
                     || temporaryPaletteActive
                     || !OceanThemeInstaller.isOceanMode()) {
                 return;
             }
-            Timeline timeline = new Timeline(new KeyFrame(
+            Timeline timeline = new Timeline();
+            timeline.getKeyFrames().add(new KeyFrame(
                     Duration.millis(OpenPclThemeEngine.RAINBOW_INTERVAL_MILLIS), event -> {
-                if (!lifecycleActive
+                if (!isActiveGeneration(generation)
+                        || specialThemeTimeline != timeline
                         || themeId != OpenPclThemeEngine.RAINBOW_THEME_ID
                         || temporaryPaletteActive) {
                     return;
                 }
                 rainbowHue = OpenPclThemeEngine.advanceRainbowHue(rainbowHue, rainbowStep);
-                applyNow();
+                applyNow(generation);
             }));
             timeline.setCycleCount(Animation.INDEFINITE);
             specialThemeTimeline = timeline;
+            if (!isActiveGeneration(generation)) {
+                if (specialThemeTimeline == timeline) {
+                    specialThemeTimeline = null;
+                }
+                return;
+            }
             timeline.play();
         });
+    }
+
+    /// Returns the currently visible lifecycle generation token.
+    private static long currentLifecycleGeneration() {
+        return LIFECYCLE_GENERATION.get();
+    }
+
+    /// Reports whether one captured generation still owns lifecycle callbacks.
+    static boolean isActiveGeneration(long generation) {
+        return currentLifecycleGeneration() == generation
+                && lifecycleActive
+                && currentLifecycleGeneration() == generation;
     }
 
     /// Initializes process-level rainbow hue and direction exactly once.

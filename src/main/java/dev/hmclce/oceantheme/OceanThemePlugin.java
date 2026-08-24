@@ -62,11 +62,17 @@ implements Plugin {
     /// Activates palette publication before scheduling decorator installation.
     @Override
     public void onEnable() {
-        OceanThemeService.activate();
+        long generation = OceanThemeService.activate();
         if (OceanThemeInstaller.isOceanMode()) {
             Platform.runLater(() -> {
+                if (!OceanThemeService.isActiveGeneration(generation)) {
+                    return;
+                }
                 OceanThemeInstaller.installCurrentDecorator();
-                OceanThemeService.applyCurrent();
+                if (!OceanThemeService.isActiveGeneration(generation)) {
+                    return;
+                }
+                OceanThemeService.applyCurrent(generation);
             });
         }
 
