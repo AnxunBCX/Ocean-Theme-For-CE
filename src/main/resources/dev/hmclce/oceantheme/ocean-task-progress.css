@@ -1,0 +1,160 @@
+.ocean-task-progress-dialog {
+    -fx-padding: 0;
+}
+
+.ocean-task-progress-root {
+    -fx-background-color: linear-gradient(to bottom right, -ocean-bg-start, -ocean-bg-end);
+    -fx-background-radius: 6px;
+    -fx-border-radius: 6px;
+}
+
+.ocean-task-summary {
+    -fx-background-color: -ocean-sidebar;
+    -fx-background-radius: 6px 0 0 6px;
+    -fx-padding: 18px 20px;
+}
+
+.ocean-task-summary-block {
+    -fx-min-width: 110px;
+}
+
+.ocean-task-summary-label {
+    -fx-font-size: 14px;
+    -fx-font-weight: normal;
+    -fx-text-fill: -ocean-accent;
+}
+
+.ocean-task-summary-value {
+    -fx-font-size: 20px;
+    -fx-font-weight: normal;
+    -fx-text-fill: -ocean-text;
+}
+
+.ocean-task-summary-separator {
+    -fx-min-height: 2px;
+    -fx-pref-height: 2px;
+    -fx-max-height: 2px;
+    -fx-background-color: linear-gradient(
+        to right,
+        transparent 0%,
+        -ocean-accent 2%,
+        -ocean-accent 98%,
+        transparent 100%
+    );
+}
+
+.ocean-task-scroll,
+.ocean-task-scroll > .viewport,
+.ocean-task-scroll > .corner {
+    -fx-background-color: transparent;
+}
+
+.ocean-task-scroll {
+    -fx-padding: 0;
+    -fx-background-insets: 0;
+    -fx-border-width: 0;
+}
+
+.ocean-task-card-list {
+    -fx-padding: 22px 20px 18px 20px;
+}
+
+.ocean-task-card {
+    -fx-background-color: -ocean-card;
+    -fx-background-radius: 5px;
+    -fx-border-color: derive(-ocean-color-5, 26%);
+    -fx-border-width: 1px;
+    -fx-border-radius: 5px;
+    -fx-effect: dropshadow(gaussian, rgba(28, 43, 60, 0.18), 9, 0.08, 0, 2);
+}
+
+.ocean-task-card:hover {
+    -fx-border-color: -ocean-color-4;
+    -fx-effect: dropshadow(gaussian, -ocean-color-5, 12, 0.10, 0, 2);
+}
+
+.ocean-task-card-header {
+    -fx-min-height: 40px;
+    -fx-pref-height: 40px;
+    -fx-padding: 0 10px 0 15px;
+}
+
+.ocean-task-card-title {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -ocean-text;
+}
+
+.ocean-task-card:hover .ocean-task-card-title {
+    -fx-text-fill: -ocean-color-2;
+}
+
+.ocean-theme-root .ocean-dialog-card .ocean-task-cancel {
+    -fx-padding: 0;
+    -fx-background-color: transparent;
+    -fx-background-radius: 999px;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-border-radius: 999px;
+    -jfx-rippler-fill: -ocean-accent-transparent-10;
+}
+
+.ocean-theme-root .ocean-dialog-card .ocean-task-cancel:hover {
+    -fx-background-color: -ocean-accent-transparent-10;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+}
+
+.ocean-theme-root .ocean-dialog-card .ocean-task-cancel:pressed {
+    -fx-background-color: derive(-ocean-accent, 74%);
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+}
+
+.ocean-theme-root .ocean-dialog-card .ocean-task-cancel:disabled {
+    -fx-opacity: 0.38;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+}
+
+.ocean-task-rows {
+    -fx-padding: 0 15px 10px 14px;
+}
+
+.ocean-task-row {
+    -fx-min-height: 26px;
+    -fx-padding: 2px 0 2px 0;
+}
+
+.ocean-task-row-status {
+    -fx-alignment: top-center;
+    -fx-padding: 1px 0 0 0;
+}
+
+.ocean-task-row-title {
+    -fx-font-size: 13px;
+    -fx-font-weight: normal;
+    -fx-text-fill: -ocean-text;
+}
+
+.ocean-task-row-percent {
+    -fx-font-size: 12px;
+    -fx-font-weight: normal;
+    -fx-text-fill: -ocean-accent;
+}
+
+.ocean-task-status-icon .svg {
+    -fx-fill: -ocean-accent;
+}
+
+.ocean-task-row-error {
+    -fx-padding: 2px 0 5px 0;
+    -fx-font-size: 12px;
+    -fx-text-fill: -ocean-color-2;
+    -fx-cursor: hand;
+}
+
+.ocean-theme-root.ocean-dark .ocean-task-card {
+    -fx-border-color: rgba(255, 255, 255, 0.13);
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.76), 13, 0.08, 0, 2);
+}

@@ -1,0 +1,47 @@
+{
+    "schemaVersion":  2,
+    "id":  "dev.hmclce.oceantheme",
+    "repository":  "github.com/AnxunBCX/Ocean-Theme-For-CE",
+    "license":  "MIT",
+    "website":  "https://github.com/AnxunBCX/Ocean-Theme-For-CE",
+    "source":  "https://github.com/AnxunBCX/Ocean-Theme-For-CE",
+    "readmeUrl":  "https://raw.githubusercontent.com/AnxunBCX/Ocean-Theme-For-CE/main/README.md",
+    "versions":  [
+                     {
+                         "version":  "1.0.0",
+                         "packageUrl":  "https://github.com/AnxunBCX/Ocean-Theme-For-CE/releases/download/v1.0.0/dev.hmclce.oceantheme-v1.0.0.npl",
+                         "sha256":  "857e0c91ca6dab396f4d1d8b7913e88b71a92347a0b68324f3f07a0072fcf396",
+                         "size":  537733,
+                         "pluginApiVersion":  4,
+                         "launcherVersion":  "\u003e=26.8-beta",
+                         "requiredJavaVersion":  "17",
+                         "requiresRestart":  true,
+                         "channel":  "stable",
+                         "releaseDate":  "2026-08-24",
+                         "releaseNotes":  "Initial public MIT release for HMCL CE.",
+                         "permissions":  [
+                                             "filesystem",
+                                             "network",
+                                             "process",
+                                             "account",
+                                             "game-launch",
+                                             "launcher-ui",
+                                             "clipboard",
+                                             "mixin"
+                                         ],
+                         "requiredPermissions":  [
+                                                     "filesystem",
+                                                     "network",
+                                                     "process",
+                                                     "account",
+                                                     "game-launch",
+                                                     "launcher-ui",
+                                                     "clipboard",
+                                                     "mixin"
+                                                 ],
+                         "dependencies":  [
+
+                                          ]
+                     }
+                 ]
+}

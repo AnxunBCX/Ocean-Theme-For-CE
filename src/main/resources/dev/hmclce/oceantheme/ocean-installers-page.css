@@ -1,0 +1,163 @@
+.ocean-installers-page {
+    -fx-background-color: transparent;
+}
+
+.ocean-installers-scroll,
+.ocean-installers-scroll > .viewport,
+.ocean-installers-scroll > .corner {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.ocean-installers-content {
+    -fx-padding: 10px 25px 18px 25px;
+}
+
+.ocean-installers-name-card {
+    -fx-min-height: 62px;
+    -fx-pref-height: 62px;
+    -fx-padding: 8px 15px;
+    -fx-background-color: -ocean-card;
+    -fx-background-radius: 6px;
+    -fx-border-color: derive(-fx-accent, 70%);
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-effect: dropshadow(gaussian, rgba(35, 50, 66, 0.18), 9, 0.10, 0, 2);
+}
+
+.ocean-installers-game-icon,
+.ocean-installers-game-icon .svg {
+    -fx-fill: -ocean-color-2;
+}
+
+.ocean-installers-game-description {
+    -fx-min-width: 108px;
+    -fx-pref-width: 108px;
+}
+
+.ocean-installers-game-name,
+.ocean-installers-game-name .text {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -ocean-text;
+    -fx-fill: -ocean-text;
+}
+
+.ocean-installers-game-version,
+.ocean-installers-game-version .text {
+    -fx-font-size: 12px;
+    -fx-text-fill: -ocean-text-transparent-38;
+    -fx-fill: -ocean-text-transparent-38;
+}
+
+.ocean-installers-name-field {
+    -fx-font-size: 15px;
+    -fx-text-fill: -ocean-text;
+    -jfx-focus-color: -fx-accent;
+    -jfx-unfocus-color: -ocean-text-transparent-38;
+}
+
+.ocean-installer-component {
+    -fx-min-width: 0;
+    -fx-max-width: infinity;
+}
+
+.ocean-installers-page .ocean-installer-component .installer-item-wrapper {
+    -fx-min-width: 0;
+    -fx-max-width: infinity;
+    -fx-background-color: -ocean-card;
+    -fx-background-radius: 5px;
+    -fx-border-color: derive(-fx-accent, 76%);
+    -fx-border-width: 1px;
+    -fx-border-radius: 5px;
+    -fx-effect: dropshadow(gaussian, rgba(35, 50, 66, 0.14), 8, 0.08, 0, 2);
+}
+
+.ocean-installers-page .ocean-installer-component .installer-item-wrapper:hover {
+    -fx-border-color: -fx-accent;
+    -fx-background-color: -ocean-accent-transparent-10;
+}
+
+.ocean-installers-page .ocean-installer-component .installer-item:list-item {
+    -fx-min-height: 44px;
+    -fx-pref-height: 44px;
+    -fx-padding: 6px 11px;
+    -fx-border-width: 0;
+    -fx-alignment: center-left;
+}
+
+.ocean-installers-page .ocean-installer-component .installer-item-image {
+    -fx-opacity: 0.94;
+}
+
+.ocean-installers-page .ocean-installer-component .installer-item-name,
+.ocean-installers-page .ocean-installer-component .installer-item-name .text {
+    -fx-pref-width: 112px;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -ocean-text;
+    -fx-fill: -ocean-text;
+}
+
+.ocean-installers-page .ocean-installer-component .installer-item-status,
+.ocean-installers-page .ocean-installer-component .installer-item-status .text {
+    -fx-font-size: 13px;
+    -fx-text-fill: -ocean-color-2;
+    -fx-fill: -ocean-color-2;
+}
+
+.ocean-installers-page .ocean-installer-component .toggle-icon4 {
+    -fx-min-width: 28px;
+    -fx-pref-width: 28px;
+    -fx-min-height: 28px;
+    -fx-pref-height: 28px;
+    -fx-background-color: transparent;
+    -fx-background-radius: 4px;
+    -jfx-rippler-fill: -ocean-accent-transparent-10;
+}
+
+.ocean-installers-page .ocean-installer-component .toggle-icon4:hover {
+    -fx-background-color: -ocean-accent-transparent-10;
+}
+
+.ocean-installers-page .ocean-installer-component .toggle-icon4 .svg {
+    -fx-fill: -ocean-color-2;
+}
+
+.ocean-installers-actions {
+    -fx-padding: 8px 25px 18px 25px;
+    -fx-background-color: transparent;
+}
+
+.ocean-installers-start {
+    -fx-min-width: 150px;
+    -fx-min-height: 38px;
+    -fx-padding: 0 18px;
+    -fx-background-color: -ocean-card;
+    -fx-background-radius: 19px;
+    -fx-border-color: -fx-accent;
+    -fx-border-width: 1px;
+    -fx-border-radius: 19px;
+    -fx-font-size: 14px;
+    -fx-text-fill: -ocean-color-2;
+    -jfx-rippler-fill: -ocean-accent-transparent-10;
+}
+
+.ocean-installers-start:hover {
+    -fx-background-color: -ocean-accent-transparent-10;
+}
+
+.ocean-installers-start .svg {
+    -fx-fill: -ocean-color-2;
+}
+
+.ocean-installers-start:disabled {
+    -fx-opacity: 0.45;
+}
+
+.ocean-theme-root.ocean-dark .ocean-installers-name-card,
+.ocean-theme-root.ocean-dark .ocean-installers-page .ocean-installer-component .installer-item-wrapper {
+    -fx-border-color: rgba(255, 255, 255, 0.14);
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.55), 10, 0.08, 0, 2);
+}

@@ -1,0 +1,3700 @@
+/* Ocean Theme-style window shell. Defaults are replaced by OceanThemeService through
+ * JavaFX looked-up colors as soon as the plugin applies the persisted theme. */
+.ocean-theme-root {
+    -ocean-color-1: #173b61;
+    -ocean-color-2: #126fc9;
+    -ocean-color-3: #2f86df;
+    -ocean-color-4: #63a7e7;
+    -ocean-color-5: #a9d0ef;
+    -ocean-color-6: #d9ebf8;
+    -ocean-color-7: #edf6fc;
+    -ocean-color-8: #f7fbfe;
+    -ocean-title-left: #106ac4;
+    -ocean-title-mid-left: #2f86df;
+    -ocean-title-mid-right: #2f86df;
+    -ocean-title-right: #106ac4;
+    -ocean-bg-start: #caeaf5;
+    -ocean-bg-end: #dbe2f8;
+    -ocean-sidebar: #f9fcff;
+    -ocean-card: #ffffff;
+    -ocean-text: #203246;
+    -ocean-accent: #2f86df;
+    -ocean-accent-transparent-10: rgba(47, 134, 223, 0.10);
+    -ocean-card-transparent-50: rgba(255, 255, 255, 0.50);
+    -ocean-color-8-transparent-01: rgba(247, 251, 254, 0.00);
+    -ocean-color-8-transparent-20: rgba(247, 251, 254, 0.20);
+    -ocean-color-8-transparent-47: rgba(247, 251, 254, 0.47);
+}
+
+/* Ocean Theme-style window shell. */
+.ocean-theme-root .jfx-tool-bar,
+.ocean-theme-root .jfx-tool-bar.background,
+.ocean-theme-root .jfx-tool-bar.gray-background {
+    -fx-min-height: 48px;
+    -fx-pref-height: 48px;
+    -fx-max-height: 48px;
+    -fx-background-color: linear-gradient(to right, -ocean-title-left 0%, -ocean-title-mid-left 50%, -ocean-title-right 100%);
+    -fx-background-radius: 5px 5px 0 0;
+}
+
+.ocean-theme-root .jfx-decorator-content-container {
+    -fx-background-color: linear-gradient(to bottom right, -ocean-bg-start 0%, -ocean-bg-end 100%);
+    -fx-background-radius: 0 0 5px 5px;
+}
+
+.ocean-theme-root .body {
+    -fx-background-radius: 6px;
+}
+
+.ocean-theme-root .jfx-decorator-button {
+    -fx-background-radius: 4px;
+}
+
+.ocean-theme-root .jfx-tool-bar .jfx-decorator-button {
+    -fx-min-width: 28px;
+    -fx-pref-width: 28px;
+    -fx-max-width: 28px;
+    -fx-min-height: 28px;
+    -fx-pref-height: 28px;
+    -fx-max-height: 28px;
+    -fx-padding: 0;
+}
+
+/* DecoratorSkin keeps the real window buttons in a sibling overlay rather
+ * than inside .jfx-tool-bar, so this marker carries the CRK dimensions there. */
+.ocean-window-button {
+    -fx-min-width: 28px;
+    -fx-pref-width: 28px;
+    -fx-max-width: 28px;
+    -fx-min-height: 28px;
+    -fx-pref-height: 28px;
+    -fx-max-height: 28px;
+    -fx-padding: 0;
+    -fx-background-radius: 4px;
+}
+
+.ocean-window-button:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.16);
+}
+
+.ocean-theme-root .jfx-decorator-button:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.16);
+}
+
+.ocean-theme-root .jfx-decorator-button .svg,
+.ocean-theme-root .jfx-tool-bar .jfx-decorator-button .svg {
+    -fx-fill: white;
+}
+
+/* Persistent Ocean Theme navigation. */
+.ocean-navigation-bar {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.ocean-title-layout {
+    -fx-min-height: 48px;
+    -fx-pref-height: 48px;
+    -fx-max-height: 48px;
+}
+
+.ocean-title-theme-image {
+    /* Opacity is assigned per material by OceanThemeInstaller. */
+}
+
+.ocean-brand-label {
+    -fx-text-fill: white;
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+}
+
+.ocean-top-tabs {
+    -fx-padding: 0 18px;
+}
+
+.ocean-top-tab {
+    -fx-min-height: 32px;
+    -fx-pref-height: 32px;
+    -fx-padding: 0 14px;
+    -fx-background-color: transparent;
+    -fx-background-radius: 16px;
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+    -jfx-rippler-fill: transparent;
+}
+
+.ocean-top-tab .svg {
+    -fx-fill: white;
+}
+
+.ocean-top-tab-icon {
+    -fx-alignment: center;
+}
+
+.ocean-top-tab:hover {
+    -fx-background-color: rgba(9, 56, 111, 0.18);
+}
+
+.ocean-top-tab-active {
+    -fx-background-color: white;
+    -fx-text-fill: #267bd1;
+}
+
+.ocean-top-tab-active .svg {
+    -fx-fill: #267bd1;
+}
+
+/* Keep the selected tab as the white Ocean Theme pill while it is hovered. */
+.ocean-top-tab-active:hover {
+    -fx-background-color: white;
+    -fx-text-fill: #267bd1;
+}
+
+.ocean-top-tab-active:hover .svg {
+    -fx-fill: #267bd1;
+}
+
+/* Two-column page shell. */
+.ocean-page {
+    -fx-background-color: transparent;
+}
+
+.ocean-sidebar {
+    -fx-background-color: -ocean-sidebar;
+    -fx-border-color: transparent -fx-accent transparent transparent;
+    -fx-border-width: 0 2px 0 0;
+}
+
+.ocean-sidebar .scroll-pane,
+.ocean-sidebar .viewport,
+.ocean-sidebar .advanced-list-box-content {
+    -fx-background-color: -ocean-sidebar;
+}
+
+.ocean-sidebar .advanced-list-box-content {
+    -fx-padding: 9px 7px 12px 7px;
+}
+
+.ocean-sidebar .class-title {
+    -fx-padding: 10px 10px 4px 10px;
+}
+
+.ocean-sidebar .class-title Text {
+    -fx-fill: #9da7b4;
+    -fx-font-size: 12px;
+}
+
+.ocean-sidebar .class-title Rectangle {
+    -fx-fill: transparent;
+}
+
+.ocean-sidebar .advanced-list-item > .rippler-container > .container {
+    -fx-background-color: transparent;
+    -fx-background-radius: 4px;
+    -fx-padding: 8px 10px;
+}
+
+.ocean-sidebar .advanced-list-item:hover > .rippler-container > .container {
+    -fx-background-color: rgba(255, 255, 255, 0.07);
+}
+
+.ocean-sidebar .advanced-list-item:selected > .rippler-container > .container,
+.ocean-sidebar .navigation-drawer-item:active > .rippler-container > .container {
+    -fx-background-color: -ocean-accent-transparent-10;
+    -fx-border-color: -fx-accent;
+    -fx-border-width: 0 0 0 3px;
+    -fx-border-radius: 3px;
+}
+
+.ocean-sidebar .advanced-list-item .title,
+.ocean-sidebar .advanced-list-item .subtitle,
+.ocean-sidebar .advanced-list-item Text,
+.ocean-sidebar .advanced-list-item Label {
+    -fx-fill: -ocean-text;
+    -fx-text-fill: -ocean-text;
+}
+
+.ocean-sidebar .advanced-list-item .svg {
+    -fx-fill: #dce9f8;
+}
+
+.ocean-content,
+.ocean-root-page .ocean-content {
+    -fx-background-color: transparent;
+}
+
+/* Ocean Theme cards and controls. */
+.ocean-theme-root .card,
+.ocean-theme-root .card-no-padding,
+.ocean-theme-root .card-non-transparent,
+.ocean-theme-root .installer-item-wrapper:card {
+    -fx-background-color: -ocean-card;
+    -fx-background-radius: 6px;
+    -fx-border-color: -ocean-accent-transparent-50;
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.24), 9, 0.12, 0, 2);
+}
+
+.ocean-theme-root .card:hover,
+.ocean-theme-root .card-no-padding:hover,
+.ocean-theme-root .card-non-transparent:hover {
+    -fx-border-color: #3b91e2;
+}
+
+.ocean-theme-root .gray-background,
+.ocean-theme-root .content-background {
+    -fx-background-color: transparent;
+}
+
+.ocean-theme-root .label,
+.ocean-theme-root Label {
+    -fx-text-fill: -ocean-text;
+}
+
+.ocean-theme-root Text {
+    -fx-fill: -ocean-text;
+}
+
+.ocean-theme-root .subtitle,
+.ocean-theme-root .secondary-text {
+    -fx-text-fill: #9ea9b7;
+    -fx-fill: #9ea9b7;
+}
+
+.ocean-theme-root .jfx-button-raised,
+.ocean-theme-root .accent-button {
+    -fx-background-color: -fx-accent;
+    -fx-background-radius: 4px;
+    -fx-text-fill: white;
+}
+
+.ocean-theme-root .text-field,
+.ocean-theme-root .combo-box,
+.ocean-theme-root .choice-box {
+    -fx-background-color: -ocean-card;
+    -fx-background-radius: 4px;
+    -fx-border-color: -fx-accent;
+    -fx-border-radius: 4px;
+    -fx-text-fill: -ocean-text;
+}
+
+.ocean-theme-root .scroll-bar:vertical .thumb,
+.ocean-theme-root .scroll-bar:horizontal .thumb {
+    -fx-background-color: #3b75aa;
+    -fx-background-radius: 4px;
+}
+
+.ocean-theme-root .scroll-bar:vertical > .track-background,
+.ocean-theme-root .scroll-bar:horizontal > .track-background {
+    -fx-background-color: transparent;
+}
+
+/* Ocean Theme keeps result lists dark even when HMCL's selected Monet scheme is light. */
+.ocean-theme-root .list-view,
+.ocean-theme-root .jfx-list-view,
+.ocean-theme-root .jfx-list-view-float,
+.ocean-theme-root .list-view > .virtual-flow,
+.ocean-theme-root .list-view > .virtual-flow > .clipped-container,
+.ocean-theme-root .list-view > .virtual-flow > .clipped-container > .sheet {
+    -fx-background-color: transparent;
+}
+
+.ocean-theme-root .list-cell:filled,
+.ocean-theme-root .jfx-list-cell:filled,
+.ocean-theme-root .md-list-cell {
+    -fx-background-color: #252a31;
+    -fx-border-color: transparent transparent #3a4655 transparent;
+    -fx-text-fill: #edf3fb;
+}
+
+.ocean-theme-root .list-cell:filled:hover,
+.ocean-theme-root .jfx-list-cell:filled:hover,
+.ocean-theme-root .list-cell:filled:selected,
+.ocean-theme-root .jfx-list-cell:filled:selected,
+.ocean-theme-root .md-list-cell:selected {
+    -fx-background-color: #2b3440;
+    -fx-text-fill: white;
+}
+
+.ocean-theme-root .list-cell .label,
+.ocean-theme-root .list-cell Label,
+.ocean-theme-root .list-cell Text,
+.ocean-theme-root .md-list-cell .label,
+.ocean-theme-root .md-list-cell Label,
+.ocean-theme-root .md-list-cell Text {
+    -fx-text-fill: #edf3fb;
+    -fx-fill: #edf3fb;
+}
+
+.ocean-theme-root .list-cell .svg,
+.ocean-theme-root .md-list-cell .svg {
+    -fx-fill: #edf3fb;
+}
+
+.ocean-theme-root .launch-pane > .jfx-button {
+    -fx-background-color: #2f86df;
+}
+
+.ocean-theme-root .launch-pane > .jfx-button,
+.ocean-theme-root .launch-pane > .jfx-button * {
+    -fx-text-fill: white;
+}
+
+.ocean-theme-root .launch-pane > .jfx-button .svg {
+    -fx-fill: white;
+}
+
+/* Settings pages use ComponentList rows with light Monet values in the host CSS. */
+.ocean-theme-root .options-list,
+.ocean-theme-root .options-sublist,
+.ocean-theme-root .options-sublist-wrapper > .container {
+    -fx-background-color: transparent;
+}
+
+.ocean-theme-root .options-list-item,
+.ocean-theme-root .options-sublist .options-list-item {
+    -fx-background-color: #252a31;
+    -fx-border-color: #3a4655;
+}
+
+.ocean-theme-root .options-list-item .label {
+    -fx-text-fill: #edf3fb;
+}
+
+.ocean-theme-root .options-list-item .label.subtitle {
+    -fx-text-fill: #9ea9b7;
+}
+
+.ocean-theme-root .options-list-item .svg,
+.ocean-theme-root .options-sublist-wrapper .expand-icon .svg {
+    -fx-fill: #d9e6f5;
+}
+
+.ocean-plugin-card .label {
+    -fx-text-fill: #edf3fb;
+}
+
+.ocean-plugin-card Text {
+    -fx-fill: #edf3fb;
+}
+
+/* Fully custom Ocean Theme page shell. */
+.ocean-shell-page {
+    -fx-background-color: #020d1e;
+}
+
+.ocean-shell-sidebar {
+    -fx-background-color: #24272d;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+}
+
+.ocean-shell-sidebar-scroll,
+.ocean-shell-sidebar-scroll > .viewport,
+.ocean-shell-sidebar-scroll > .corner {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.ocean-shell-sidebar-scroll {
+    -fx-padding: 0;
+}
+
+.ocean-shell-content {
+    -fx-background-color: linear-gradient(to bottom right, #071426 0%, #020b19 100%);
+}
+
+.ocean-shell-sidebar-category {
+    -fx-padding: 7px 6px 3px 6px;
+    -fx-text-fill: #8e99a7;
+    -fx-font-size: 12px;
+}
+
+.ocean-shell-sidebar-item {
+    -fx-min-height: 36px;
+    -fx-pref-height: 36px;
+    -fx-padding: 0 10px;
+    -fx-background-color: transparent;
+    -fx-background-radius: 3px;
+    -fx-text-fill: #edf3fb;
+    -fx-font-size: 14px;
+    -jfx-rippler-fill: rgba(64, 151, 235, 0.45);
+}
+
+.ocean-shell-sidebar-item .svg {
+    -fx-fill: #e6eef8;
+}
+
+.ocean-shell-sidebar-item:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.06);
+}
+
+.ocean-shell-sidebar-item-active {
+    -fx-background-color: rgba(45, 133, 220, 0.12);
+    -fx-border-color: #2f86df transparent transparent #2f86df;
+    -fx-border-width: 0 0 0 3px;
+    -fx-text-fill: #4ea5f2;
+}
+
+.ocean-shell-sidebar-item-active .svg {
+    -fx-fill: #4ea5f2;
+}
+
+.ocean-shell-scroll,
+.ocean-shell-scroll > .viewport,
+.ocean-shell-scroll > .corner {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.ocean-shell-scroll-body {
+    -fx-padding: 23px 24px 15px 24px;
+}
+
+/* Settings pages follow the launcher reference layout: a single calm column,
+ * broad inner gutters, and compact, consistently aligned form rows. */
+.ocean-settings-scroll-body {
+    -fx-padding: 25px 25px 10px 25px;
+}
+
+.ocean-settings-card {
+    -fx-background-color: #272a30;
+    -fx-background-radius: 6px;
+    -fx-border-color: rgba(47, 134, 223, 0.25);
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.18), 6, 0.06, 0, 1);
+}
+
+.ocean-settings-card-title {
+    -fx-min-height: 38px;
+    -fx-padding: 0 15px;
+    -fx-alignment: center-left;
+    -fx-text-fill: #f2f6fb;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-border-color: transparent transparent rgba(255, 255, 255, 0.08) transparent;
+    -fx-border-width: 0 0 1px 0;
+}
+
+.ocean-settings-card-content {
+    -fx-padding: 25px 25px 16px 25px;
+}
+
+.ocean-settings-card .ocean-shell-form {
+    -fx-hgap: 16px;
+    -fx-vgap: 9px;
+}
+
+.ocean-settings-card .ocean-shell-form > .label {
+    -fx-min-height: 28px;
+}
+
+.ocean-settings-card .ocean-shell-check {
+    -fx-min-height: 22px;
+}
+
+.ocean-theme-root.ocean-light .ocean-settings-card {
+    -fx-background-color: -ocean-card;
+    -fx-border-color: derive(-fx-accent, 72%);
+    -fx-effect: dropshadow(gaussian, rgba(43, 91, 125, 0.12), 6, 0.06, 0, 1);
+}
+
+.ocean-theme-root.ocean-light .ocean-settings-card-title {
+    -fx-text-fill: -ocean-text;
+    -fx-border-color: transparent transparent derive(-ocean-text, 88%) transparent;
+}
+
+.ocean-shell-card {
+    -fx-padding: 12px 14px 16px 14px;
+    -fx-background-color: #272a30;
+    -fx-background-radius: 6px;
+    -fx-border-color: rgba(47, 134, 223, 0.25);
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.22), 7, 0.08, 0, 2);
+}
+
+.ocean-shell-card-title {
+    -fx-text-fill: #f2f6fb;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.ocean-launch-home-body {
+    -fx-padding: 23px 24px 24px 24px;
+}
+
+.ocean-launch-notice {
+    -fx-padding: 10px 14px;
+    -fx-background-color: rgba(76, 145, 222, 0.14);
+    -fx-border-color: #3d9bea transparent transparent #3d9bea;
+    -fx-border-width: 0 0 0 3px;
+    -fx-text-fill: #d7e9fb;
+    -fx-font-size: 13px;
+}
+
+.ocean-launch-quick-actions {
+    -fx-alignment: center-left;
+}
+
+.ocean-launch-log {
+    -fx-text-fill: #c4d0de;
+    -fx-font-size: 13px;
+}
+
+.ocean-card-description {
+    -fx-text-fill: #d7e0eb;
+    -fx-font-size: 13px;
+}
+
+.ocean-about-list {
+    -fx-spacing: 0;
+}
+
+.ocean-about-row {
+    -fx-min-height: 50px;
+    -fx-padding: 5px 0;
+}
+
+.ocean-about-row {
+    -fx-border-color: transparent transparent rgba(255, 255, 255, 0.07) transparent;
+    -fx-border-width: 0 0 1px 0;
+}
+
+.ocean-about-icon {
+    -fx-background-color: -ocean-accent-transparent-10;
+    -fx-background-radius: 17px;
+}
+
+.ocean-about-icon .svg,
+.ocean-about-icon .svg {
+    -fx-fill: -fx-accent;
+}
+
+.ocean-about-row-title,
+.ocean-about-legal-heading {
+    -fx-text-fill: #f4f7fb;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+.ocean-about-row-description {
+    -fx-text-fill: #aab4c1;
+    -fx-font-size: 12px;
+}
+
+.ocean-about-row-action {
+    -fx-min-width: 104px;
+    -fx-pref-width: 104px;
+}
+
+.ocean-contributor-list {
+    -fx-alignment: top-left;
+    -fx-hgap: 4px;
+    -fx-vgap: 10px;
+}
+
+.ocean-contributor {
+    -fx-min-height: 64px;
+    -fx-padding: 5px 3px 7px 3px;
+    -fx-background-color: transparent;
+    -fx-background-radius: 5px;
+}
+
+.ocean-contributor-avatar {
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.24), 5px, 0.08, 0, 1px);
+}
+
+.ocean-contributor-name {
+    -fx-text-fill: #d7e0eb;
+    -fx-font-size: 12px;
+    -fx-alignment: center;
+}
+
+.ocean-contributor:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.07);
+}
+
+.ocean-about-legal-heading {
+    -fx-padding: 5px 0 0 0;
+}
+
+.ocean-theme-root.ocean-light .ocean-about-row {
+    -fx-border-color: transparent transparent derive(-ocean-text, 88%) transparent;
+}
+
+.ocean-theme-root.ocean-light .ocean-about-row-title,
+.ocean-theme-root.ocean-light .ocean-about-legal-heading,
+.ocean-theme-root.ocean-light .ocean-about-row-description {
+    -fx-text-fill: -ocean-text;
+}
+
+.ocean-theme-root.ocean-light .ocean-contributor {
+    -fx-background-color: transparent;
+}
+
+.ocean-theme-root.ocean-light .ocean-contributor-name {
+    -fx-text-fill: -ocean-text;
+}
+
+.ocean-theme-root.ocean-light .ocean-contributor:hover {
+    -fx-background-color: derive(-fx-accent, 88%);
+}
+
+.ocean-version-row {
+    -fx-padding: 2px 10px;
+}
+
+.ocean-version-title {
+    -fx-text-fill: #f4f7fb;
+    -fx-font-size: 14px;
+}
+
+.ocean-version-subtitle {
+    -fx-text-fill: #aab4c1;
+    -fx-font-size: 12px;
+}
+
+.ocean-shell-accordion {
+    -fx-min-height: 42px;
+    -fx-pref-height: 42px;
+    -fx-padding: 0 15px;
+    -fx-background-color: #292c32;
+    -fx-background-radius: 5px;
+    -fx-border-color: rgba(47, 134, 223, 0.17);
+    -fx-border-radius: 5px;
+    -fx-text-fill: #edf3fb;
+    -fx-font-size: 14px;
+}
+
+.ocean-shell-accordion .svg {
+    -fx-fill: #dce6f2;
+}
+
+.ocean-shell-accordion:hover {
+    -fx-background-color: #303740;
+    -fx-border-color: #2f86df;
+}
+
+.ocean-launch-left {
+    -fx-padding: 0;
+}
+
+.ocean-launch-login-top {
+    -fx-min-height: 49px;
+    -fx-pref-height: 49px;
+    -fx-max-height: 49px;
+    -fx-padding: 10px 20px 8px 20px;
+    -fx-alignment: center;
+}
+
+.ocean-launch-login-types {
+    -fx-alignment: center;
+}
+
+.ocean-launch-login {
+    -fx-spacing: 0;
+}
+
+.ocean-launch-login-tab {
+    -fx-min-height: 27px;
+    -fx-pref-height: 27px;
+    -fx-padding: 0 12px;
+    -fx-background-color: transparent;
+    -fx-background-radius: 14px;
+    -fx-text-fill: #2f86df;
+    -fx-font-size: 13px;
+}
+
+.ocean-launch-login-tab .svg {
+    -fx-fill: #2f86df;
+}
+
+.ocean-launch-login-tab-active {
+    -fx-background-color: #2f86df;
+    -fx-text-fill: white;
+}
+
+.ocean-launch-login-tab-active .svg {
+    -fx-fill: white;
+}
+
+.ocean-launch-account-icon {
+    -fx-background-color: transparent;
+    -fx-opacity: 0.72;
+}
+
+.ocean-launch-account-icon .svg {
+    -fx-fill: #2f86df;
+}
+
+.ocean-launch-login-button {
+    -fx-min-width: 60px;
+    -fx-pref-width: 60px;
+    -fx-max-width: 60px;
+    -fx-padding: 0 6px;
+}
+
+.ocean-launch-offline-skin {
+    -fx-effect: dropshadow(gaussian, rgba(47, 134, 223, 0.28), 14, 0.16, 0, 2);
+}
+
+.ocean-launch-instance-prompt {
+    -fx-min-height: 34px;
+    -fx-padding: 0 10px;
+    -fx-background-color: #0a4d83;
+    -fx-border-color: transparent #e5f0fb transparent transparent;
+    -fx-border-width: 0 3px 0 0;
+    -fx-text-fill: #7eb7e8;
+    -fx-font-size: 13px;
+}
+
+.ocean-launch-account-button {
+    -fx-min-width: 46px;
+    -fx-min-height: 38px;
+    -fx-background-color: rgba(255, 255, 255, 0.025);
+    -fx-background-radius: 5px;
+    -fx-text-fill: #000000;
+}
+
+.ocean-launch-account-button .svg {
+    -fx-fill: #2f86df;
+}
+
+.ocean-launch-main-button {
+    -fx-background-color: #25282e;
+    -fx-background-radius: 4px;
+    -fx-border-color: #398bd7;
+    -fx-border-radius: 4px;
+    -fx-border-width: 1px;
+    -fx-text-fill: #edf3fb;
+}
+
+.ocean-launch-main-button:hover {
+    -fx-background-color: #2b333d;
+    -fx-border-color: #57a8ef;
+}
+
+.ocean-launch-button-subtitle {
+    -fx-text-fill: #7f8997;
+    -fx-font-size: 11px;
+}
+
+.ocean-outline-button {
+    -fx-min-height: 35px;
+    -fx-padding: 0 18px;
+    -fx-background-color: transparent;
+    -fx-background-radius: 4px;
+    -fx-border-color: #dce6f2;
+    -fx-border-width: 1px;
+    -fx-border-radius: 4px;
+    -fx-text-fill: #edf3fb;
+    -jfx-rippler-fill: rgba(47, 134, 223, 0.5);
+}
+
+.ocean-outline-button:hover {
+    -fx-background-color: rgba(47, 134, 223, 0.13);
+    -fx-border-color: #55a8f3;
+}
+
+.ocean-text-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #e3ebf4;
+}
+
+.ocean-launch-canvas {
+    -fx-background-color: linear-gradient(to bottom right, #071426 0%, #020b19 72%, #070928 100%);
+}
+
+.ocean-launch-profile-scroll,
+.ocean-launch-profile-scroll > .viewport,
+.ocean-launch-profile-scroll > .corner,
+.ocean-launch-profile-rows {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.ocean-launch-profile-scroll {
+    -fx-max-width: 260px;
+    -fx-padding: 0;
+}
+
+.ocean-profile-host,
+.ocean-profile-list-view,
+.ocean-profile-detail-view {
+    -fx-background-color: transparent;
+}
+
+.ocean-profile-list-view {
+    -fx-padding: 0 0 4px 0;
+}
+
+.ocean-profile-add-card {
+    -fx-padding: 8px 0 0 0;
+    -fx-alignment: center;
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.ocean-profile-add-button {
+    -fx-padding: 0;
+    -fx-background-color: #292d34;
+    -fx-background-radius: 5px;
+    -fx-border-color: #3d566e;
+    -fx-border-radius: 5px;
+    -jfx-rippler-fill: rgba(47, 134, 223, 0.45);
+}
+
+.ocean-profile-add-button:hover {
+    -fx-background-color: rgba(47, 134, 223, 0.16);
+}
+
+/* Ocean Theme's offline-profile page is intentionally compact and stays in the left
+ * launch column instead of opening a centered HMCL account dialog. */
+.ocean-offline-profile-wrapper {
+    -fx-padding: 54px 0 2px 0;
+    -fx-alignment: top-center;
+}
+
+.ocean-offline-profile-form {
+    -fx-padding: 0;
+    -fx-alignment: top-center;
+}
+
+.ocean-offline-profile-form .label {
+    -fx-font-size: 13px;
+}
+
+.ocean-offline-uuid-title {
+    -fx-font-weight: bold;
+}
+
+.ocean-offline-uuid-options {
+    -fx-spacing: 10px;
+}
+
+.ocean-offline-radio {
+    -fx-font-size: 12px;
+    -fx-text-fill: #dce8f4;
+    -fx-padding: 0;
+}
+
+.ocean-offline-radio .radio {
+    -fx-border-color: #9bb4ca;
+    -fx-border-width: 1px;
+    -fx-border-radius: 50%;
+    -fx-background-color: transparent;
+    -fx-background-radius: 50%;
+}
+
+.ocean-offline-radio:selected .radio {
+    -fx-border-color: #2f86df;
+}
+
+.ocean-offline-radio:selected .dot {
+    -fx-background-color: #2f86df;
+    -fx-background-radius: 50%;
+}
+
+.ocean-offline-create-button {
+    -fx-text-fill: #55a8ee;
+    -fx-border-color: #398bd7;
+}
+
+.ocean-profile-add-icon .svg {
+    -fx-fill: #8fbde8;
+}
+
+.ocean-profile-add-icon .ocean-profile-add-plus {
+    -fx-fill: #55a6eb;
+}
+
+.ocean-profile-detail {
+    -fx-padding: 10px 6px 0 6px;
+}
+
+.ocean-profile-avatar-large,
+.ocean-profile-avatar {
+    -fx-effect: dropshadow(gaussian, rgba(47, 134, 223, 0.30), 8, 0.12, 0, 2);
+}
+
+.ocean-profile-detail-name {
+    -fx-text-fill: #f3f7fc;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.ocean-profile-detail-type,
+.ocean-account-type {
+    -fx-text-fill: #9eafbf;
+    -fx-font-size: 12px;
+}
+
+.ocean-profile-actions {
+    -fx-padding: 3px 9px 3px 10px;
+    -fx-background-color: #292d34;
+    -fx-background-radius: 5px;
+    -fx-border-color: #3d566e;
+    -fx-border-width: 1px;
+    -fx-border-radius: 5px;
+}
+
+.ocean-profile-action {
+    -fx-min-width: 24px;
+    -fx-pref-width: 24px;
+    -fx-min-height: 24px;
+    -fx-pref-height: 24px;
+    -fx-padding: 0;
+    -fx-background-color: transparent;
+    -fx-background-radius: 3px;
+    -jfx-rippler-fill: rgba(47, 134, 223, 0.42);
+}
+
+.ocean-profile-action .svg {
+    -fx-fill: #c5d8eb;
+}
+
+.ocean-profile-action:hover {
+    -fx-background-color: rgba(47, 134, 223, 0.22);
+}
+
+.ocean-profile-more {
+    -fx-min-width: 31px;
+    -fx-pref-width: 31px;
+    -fx-min-height: 31px;
+    -fx-pref-height: 31px;
+    -fx-padding: 0;
+    -fx-background-color: transparent;
+    -fx-background-radius: 3px;
+    -jfx-rippler-fill: rgba(47, 134, 223, 0.42);
+}
+
+.ocean-profile-more .svg {
+    -fx-fill: #9db6ce;
+}
+
+.ocean-profile-more:hover {
+    -fx-background-color: rgba(47, 134, 223, 0.18);
+}
+
+.ocean-profile-action-danger .svg {
+    -fx-fill: #e98d99;
+}
+
+.ocean-plugin-runtime-status {
+    -fx-padding: 10px;
+    -fx-background-color: #252a31;
+    -fx-background-radius: 5px;
+    -fx-border-color: #315d88;
+    -fx-border-radius: 5px;
+    -fx-text-fill: #b8c6d8;
+}
+
+/* The plugin-management switch is intentionally usable in both visual
+ * modes.  In native HMCL mode the inline fallback keeps it readable after the
+ * Ocean Theme stylesheet has been detached; in Ocean Theme mode this gives it the same card
+ * treatment as the rest of the launcher. */
+.ocean-interface-mode-control {
+    -fx-background-color: rgba(47, 134, 223, 0.12);
+    -fx-background-radius: 5px;
+    -fx-border-color: rgba(47, 134, 223, 0.42);
+    -fx-border-radius: 5px;
+}
+
+.ocean-interface-mode-control .label {
+    -fx-text-fill: #dceaf8;
+    -fx-font-weight: bold;
+}
+
+.ocean-interface-mode-button {
+    -fx-background-color: #2f86df;
+    -fx-background-radius: 4px;
+    -fx-text-fill: white;
+    -fx-padding: 5px 12px;
+}
+
+.ocean-interface-mode-button:hover {
+    -fx-background-color: #4399ee;
+}
+
+.ocean-launch-glow {
+    -fx-max-width: 360px;
+    -fx-max-height: 360px;
+    -fx-background-color: radial-gradient(center 50% 50%, radius 50%, rgba(25, 100, 210, 0.04), rgba(4, 12, 30, 0));
+}
+
+.ocean-shell-field,
+.ocean-shell-combo {
+    -fx-min-height: 29px;
+    -fx-pref-height: 29px;
+    -fx-background-color: #292d34;
+    -fx-background-radius: 3px;
+    -fx-border-color: #345c85;
+    -fx-border-width: 1px;
+    -fx-border-radius: 3px;
+    -fx-text-fill: #edf3fb;
+    -fx-prompt-text-fill: #778391;
+}
+
+.ocean-shell-combo .list-cell {
+    -fx-background-color: #292d34;
+    -fx-text-fill: #edf3fb;
+}
+
+.ocean-shell-check {
+    -fx-text-fill: #edf3fb;
+}
+
+.ocean-shell-check .box {
+    -fx-background-color: transparent;
+    -fx-border-color: #dce6f2;
+    -fx-border-radius: 3px;
+}
+
+/* Ocean Theme CRK theme matrix. The exact 3x5 arrangement is created in Java; these
+ * rules reproduce CRK's compact radio controls while using PayCat colors. */
+.ocean-crk-basic-body {
+    -fx-spacing: 12px;
+}
+
+.ocean-crk-theme-selector {
+    -fx-padding: 0;
+}
+
+.ocean-crk-theme-grid {
+    -fx-min-height: 90px;
+    -fx-pref-height: 90px;
+    -fx-alignment: center-left;
+}
+
+.ocean-crk-theme-label,
+.ocean-crk-custom-label,
+.ocean-crk-slider-value {
+    -fx-text-fill: -ocean-text;
+    -fx-font-size: 13px;
+}
+
+.ocean-crk-slider-value {
+    -fx-alignment: center-right;
+    -fx-min-width: 42px;
+}
+
+.ocean-crk-theme-radio {
+    -fx-min-height: 28px;
+    -fx-padding: 2px 0;
+    -fx-text-fill: -ocean-text;
+    -fx-font-size: 13px;
+    -fx-cursor: hand;
+}
+
+.ocean-crk-theme-radio:hover {
+    -fx-text-fill: -fx-accent;
+}
+
+.ocean-crk-theme-radio .radio {
+    -fx-min-width: 18px;
+    -fx-min-height: 18px;
+    -fx-pref-width: 18px;
+    -fx-pref-height: 18px;
+    -fx-padding: 3px;
+    -fx-background-color: -ocean-card;
+    -fx-background-radius: 50%;
+    -fx-border-color: derive(-ocean-text, 35%);
+    -fx-border-width: 1px;
+    -fx-border-radius: 50%;
+}
+
+.ocean-crk-theme-radio:hover .radio,
+.ocean-crk-theme-radio:selected .radio {
+    -fx-border-color: -fx-accent;
+}
+
+.ocean-crk-theme-radio .dot {
+    -fx-padding: 4px;
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 50%;
+}
+
+.ocean-crk-theme-radio:selected .dot {
+    -fx-background-color: -fx-accent;
+}
+
+.ocean-crk-custom-panel {
+    -fx-padding: 10px 0 2px 0;
+    -fx-border-color: derive(-fx-accent, 70%) transparent transparent transparent;
+    -fx-border-width: 1px 0 0 0;
+}
+
+.ocean-crk-custom-slider .track {
+    -fx-background-color: derive(-fx-accent, 68%);
+    -fx-background-radius: 2px;
+    -fx-pref-height: 3px;
+}
+
+.ocean-crk-custom-slider .thumb {
+    -fx-background-color: -fx-accent;
+    -fx-background-radius: 50%;
+    -fx-pref-width: 13px;
+    -fx-pref-height: 13px;
+}
+
+.ocean-personalization-hint {
+    -fx-text-fill: #dbe5ef;
+    -fx-font-weight: bold;
+}
+
+.ocean-shell-form .label {
+    -fx-text-fill: #edf3fb;
+}
+
+.ocean-embedded-native {
+    -fx-background-color: transparent;
+}
+
+.ocean-embedded-native .ocean-sidebar {
+    -fx-background-color: transparent;
+}
+
+/* Account/profile page. */
+.ocean-shell-page-title {
+    -fx-text-fill: #f3f7fc;
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+}
+
+.ocean-account-row {
+    -fx-min-height: 54px;
+    -fx-padding: 7px 12px;
+    -fx-background-color: #292d34;
+    -fx-background-radius: 4px;
+    -fx-border-color: #394858;
+    -fx-border-radius: 4px;
+    -fx-text-fill: #edf3fb;
+}
+
+.ocean-account-row:hover {
+    -fx-background-color: #303945;
+    -fx-border-color: #4a9ce6;
+}
+
+.ocean-account-row-selected {
+    -fx-background-color: rgba(47, 134, 223, 0.24);
+    -fx-border-color: #2f86df;
+    -fx-border-width: 1px 1px 1px 3px;
+}
+
+.ocean-account-name {
+    -fx-text-fill: #f3f7fc;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+/* Ocean Theme profile authentication selector. */
+.ocean-profile-type-dialog {
+    -fx-background-color: #252a31;
+    -fx-background-radius: 7px;
+    -fx-border-color: #3b78ad;
+    -fx-border-width: 1px;
+    -fx-border-radius: 7px;
+    -fx-padding: 0;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.38), 18, 0.18, 0, 6);
+}
+
+.ocean-profile-type-dialog .jfx-layout-heading {
+    -fx-padding: 17px 21px 10px 21px;
+    -fx-border-color: transparent transparent #3b78ad transparent;
+    -fx-border-width: 0 0 1px 0;
+}
+
+.ocean-profile-type-title {
+    -fx-text-fill: #eaf4ff;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
+.ocean-profile-type-dialog .jfx-layout-body {
+    -fx-padding: 12px 16px 8px 16px;
+}
+
+.ocean-profile-type-option {
+    -fx-min-height: 43px;
+    -fx-pref-height: 43px;
+    -fx-padding: 0 12px;
+    -fx-background-color: transparent;
+    -fx-background-radius: 4px;
+    -fx-text-fill: #eaf4ff;
+    -fx-font-size: 14px;
+    -fx-alignment: center-left;
+    -jfx-rippler-fill: rgba(47, 134, 223, 0.42);
+}
+
+.ocean-profile-type-option-title {
+    -fx-text-fill: #eaf4ff;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+.ocean-profile-type-option .svg {
+    -fx-fill: #d5e5f6;
+}
+
+.ocean-profile-type-option:hover,
+.ocean-profile-type-option-selected {
+    -fx-background-color: rgba(47, 134, 223, 0.24);
+    -fx-text-fill: #58a9ec;
+}
+
+.ocean-profile-type-option-selected .svg {
+    -fx-fill: #58a9ec;
+}
+
+.ocean-profile-type-dialog .jfx-layout-actions {
+    -fx-padding: 4px 16px 14px 16px;
+}
+
+.ocean-dialog-primary,
+.ocean-dialog-secondary {
+    -fx-min-height: 32px;
+    -fx-padding: 0 15px;
+    -fx-background-radius: 4px;
+    -fx-font-size: 13px;
+}
+
+.ocean-dialog-primary {
+    -fx-background-color: #2f86df;
+    -fx-text-fill: white;
+}
+
+.ocean-dialog-primary:disabled {
+    -fx-background-color: #3b4652;
+    -fx-text-fill: #8793a0;
+}
+
+.ocean-dialog-secondary {
+    -fx-background-color: transparent;
+    -fx-border-color: #8393a3;
+    -fx-border-width: 1px;
+    -fx-border-radius: 4px;
+    -fx-text-fill: #d8e4ef;
+}
+
+/* Light Ocean Theme palette. PayCat looked-up colors keep this branch in sync with
+ * the selected CRK radio theme. */
+.ocean-theme-root.ocean-light .jfx-decorator-content-container {
+    -fx-background-color: linear-gradient(to bottom right, -ocean-bg-start, -ocean-bg-end);
+}
+
+.ocean-theme-root.ocean-light .ocean-shell-page {
+    -fx-background-color: linear-gradient(to bottom right, -ocean-bg-start, -ocean-bg-end);
+}
+
+.ocean-theme-root.ocean-light .ocean-shell-sidebar,
+.ocean-theme-root.ocean-light .ocean-sidebar {
+    -fx-background-color: -ocean-sidebar;
+    -fx-border-color: transparent;
+    -fx-effect: dropshadow(gaussian, rgba(52, 61, 74, 0.07), 4, 0.05, 2, 0);
+}
+
+.ocean-theme-root.ocean-light .ocean-sidebar .scroll-pane,
+.ocean-theme-root.ocean-light .ocean-sidebar .viewport,
+.ocean-theme-root.ocean-light .ocean-sidebar .advanced-list-box-content {
+    -fx-background-color: -ocean-sidebar;
+}
+
+.ocean-theme-root.ocean-light .ocean-shell-content,
+.ocean-theme-root.ocean-light .ocean-launch-canvas {
+    -fx-background-color: linear-gradient(to bottom right, -ocean-bg-start, -ocean-bg-end);
+}
+
+.ocean-theme-root.ocean-light .ocean-launch-glow {
+    -fx-background-color: radial-gradient(center 50% 50%, radius 50%, rgba(47, 134, 223, 0.10), rgba(229, 244, 255, 0));
+}
+
+.ocean-theme-root.ocean-light .ocean-shell-sidebar-category,
+.ocean-theme-root.ocean-light .ocean-sidebar .class-title Text {
+    -fx-text-fill: derive(-ocean-text, 34%);
+    -fx-fill: derive(-ocean-text, 34%);
+}
+
+.ocean-theme-root.ocean-light .ocean-shell-sidebar-item,
+.ocean-theme-root.ocean-light .ocean-sidebar .advanced-list-item .title,
+.ocean-theme-root.ocean-light .ocean-sidebar .advanced-list-item .subtitle,
+.ocean-theme-root.ocean-light .ocean-sidebar .advanced-list-item Text,
+.ocean-theme-root.ocean-light .ocean-sidebar .advanced-list-item Label {
+    -fx-text-fill: -ocean-text;
+    -fx-fill: -ocean-text;
+}
+
+.ocean-theme-root.ocean-light .ocean-shell-sidebar-item .svg,
+.ocean-theme-root.ocean-light .ocean-sidebar .advanced-list-item .svg {
+    -fx-fill: derive(-ocean-text, 18%);
+}
+
+.ocean-theme-root.ocean-light .ocean-shell-sidebar-item:hover,
+.ocean-theme-root.ocean-light .ocean-sidebar .advanced-list-item:hover > .rippler-container > .container {
+    -fx-background-color: -ocean-color-7;
+}
+
+.ocean-theme-root.ocean-light .ocean-shell-sidebar-item-active {
+    -fx-background-color: -ocean-color-7;
+    -fx-text-fill: -fx-accent;
+}
+
+.ocean-theme-root.ocean-light .ocean-shell-sidebar-item-active .svg {
+    -fx-fill: -fx-accent;
+}
+
+/* A light surface must never retain the inherited dark-mode white ink.  These
+ * controls are created lazily by JavaFX skins, so keep the rule broad enough
+ * to cover both shell controls and native settings controls. */
+.ocean-theme-root.ocean-light .ocean-shell-accordion .label,
+.ocean-theme-root.ocean-light .ocean-account-row .label,
+.ocean-theme-root.ocean-light .options-list-item .label,
+.ocean-theme-root.ocean-light .options-list-item Label,
+.ocean-theme-root.ocean-light .list-cell:filled .label,
+.ocean-theme-root.ocean-light .list-cell:filled Label,
+.ocean-theme-root.ocean-light .jfx-list-cell:filled .label,
+.ocean-theme-root.ocean-light .jfx-list-cell:filled Label,
+.ocean-theme-root.ocean-light .md-list-cell .label,
+.ocean-theme-root.ocean-light .md-list-cell Label,
+.ocean-theme-root.ocean-light .text-field,
+.ocean-theme-root.ocean-light .text-field .text,
+.ocean-theme-root.ocean-light .combo-box .list-cell,
+.ocean-theme-root.ocean-light .choice-box .label,
+.ocean-theme-root.ocean-light .ocean-shell-field,
+.ocean-theme-root.ocean-light .ocean-shell-combo .list-cell {
+    -fx-text-fill: -ocean-text;
+    -fx-fill: -ocean-text;
+}
+
+.ocean-theme-root.ocean-light .ocean-shell-accordion .svg,
+.ocean-theme-root.ocean-light .ocean-account-row .svg,
+.ocean-theme-root.ocean-light .options-list-item .svg,
+.ocean-theme-root.ocean-light .list-cell:filled .svg,
+.ocean-theme-root.ocean-light .jfx-list-cell:filled .svg,
+.ocean-theme-root.ocean-light .md-list-cell .svg {
+    -fx-fill: -ocean-text;
+}
+
+.ocean-theme-root.ocean-light .card,
+.ocean-theme-root.ocean-light .card-no-padding,
+.ocean-theme-root.ocean-light .card-non-transparent,
+.ocean-theme-root.ocean-light .installer-item-wrapper:card,
+.ocean-theme-root.ocean-light .ocean-shell-card,
+.ocean-theme-root.ocean-light .ocean-plugin-card {
+    -fx-background-color: -ocean-card;
+    -fx-border-color: derive(-fx-accent, 72%);
+    -fx-effect: dropshadow(gaussian, rgba(43, 91, 125, 0.14), 8, 0.10, 0, 2);
+}
+
+.ocean-theme-root.ocean-light .card:hover,
+.ocean-theme-root.ocean-light .card-no-padding:hover,
+.ocean-theme-root.ocean-light .card-non-transparent:hover,
+.ocean-theme-root.ocean-light .ocean-shell-card:hover {
+    -fx-border-color: -fx-accent;
+}
+
+.ocean-theme-root.ocean-light .label,
+.ocean-theme-root.ocean-light Label,
+.ocean-theme-root.ocean-light Text,
+.ocean-theme-root.ocean-light .ocean-shell-card-title,
+.ocean-theme-root.ocean-light .ocean-version-title,
+.ocean-theme-root.ocean-light .ocean-card-description,
+.ocean-theme-root.ocean-light .ocean-personalization-hint,
+.ocean-theme-root.ocean-light .ocean-shell-form .label,
+.ocean-theme-root.ocean-light .ocean-shell-check,
+.ocean-theme-root.ocean-light .ocean-shell-page-title,
+.ocean-theme-root.ocean-light .ocean-account-name {
+    -fx-text-fill: -ocean-text;
+    -fx-fill: -ocean-text;
+}
+
+.ocean-theme-root.ocean-light .ocean-launch-notice {
+    -fx-background-color: rgba(255, 255, 255, 0.42);
+    -fx-border-color: #2f8fe1 transparent transparent #2f8fe1;
+    -fx-text-fill: #2f4f6a;
+}
+
+.ocean-theme-root.ocean-light .ocean-launch-log {
+    -fx-text-fill: #536b80;
+}
+
+.ocean-theme-root.ocean-light .subtitle,
+.ocean-theme-root.ocean-light .secondary-text,
+.ocean-theme-root.ocean-light .ocean-version-subtitle,
+.ocean-theme-root.ocean-light .ocean-launch-button-subtitle {
+    -fx-text-fill: derive(-ocean-text, 34%);
+    -fx-fill: derive(-ocean-text, 34%);
+}
+
+.ocean-theme-root.ocean-light .text-field,
+.ocean-theme-root.ocean-light .combo-box,
+.ocean-theme-root.ocean-light .choice-box,
+.ocean-theme-root.ocean-light .jfx-combo-box,
+.ocean-theme-root.ocean-light .ocean-shell-field,
+.ocean-theme-root.ocean-light .ocean-shell-combo,
+.ocean-theme-root.ocean-light .ocean-shell-combo .list-cell {
+    -fx-background-color: -ocean-card;
+    -fx-border-color: -ocean-color-5;
+    -fx-text-fill: -ocean-text;
+    -fx-prompt-text-fill: derive(-ocean-text, 48%);
+}
+
+.ocean-theme-root.ocean-light .jfx-combo-box .text,
+.ocean-theme-root.ocean-light .jfx-combo-box .text-field,
+.ocean-theme-root.ocean-light .jfx-combo-box .combo-box-selected-value-container .label,
+.ocean-theme-root.ocean-light .jfx-combo-box .combo-box-selected-value-container Label,
+.ocean-theme-root.ocean-light .jfx-combo-box .prompt-text {
+    -fx-fill: -ocean-text;
+    -fx-text-fill: -ocean-text;
+}
+
+.ocean-theme-root.ocean-light .ocean-shell-check .box {
+    -fx-background-color: #ffffff;
+    -fx-border-color: -ocean-color-4;
+}
+
+.ocean-theme-root.ocean-light .ocean-shell-accordion,
+.ocean-theme-root.ocean-light .ocean-account-row,
+.ocean-theme-root.ocean-light .options-list-item,
+.ocean-theme-root.ocean-light .options-sublist .options-list-item,
+.ocean-theme-root.ocean-light .list-cell:filled,
+.ocean-theme-root.ocean-light .jfx-list-cell:filled,
+.ocean-theme-root.ocean-light .md-list-cell {
+    -fx-background-color: rgba(255, 255, 255, 0.88);
+    -fx-border-color: -ocean-color-6;
+    -fx-text-fill: -ocean-text;
+}
+
+.ocean-theme-root.ocean-light .ocean-shell-accordion:hover,
+.ocean-theme-root.ocean-light .ocean-account-row:hover,
+.ocean-theme-root.ocean-light .list-cell:filled:hover,
+.ocean-theme-root.ocean-light .jfx-list-cell:filled:hover,
+.ocean-theme-root.ocean-light .list-cell:filled:selected,
+.ocean-theme-root.ocean-light .jfx-list-cell:filled:selected {
+    -fx-background-color: -ocean-color-7;
+    -fx-border-color: -ocean-color-4;
+}
+
+.ocean-theme-root.ocean-light .ocean-account-row-selected {
+    -fx-background-color: -ocean-color-6;
+    -fx-border-color: -fx-accent;
+}
+
+.ocean-theme-root.ocean-light .ocean-profile-actions {
+    -fx-background-color: rgba(255, 255, 255, 0.88);
+    -fx-border-color: -ocean-color-6;
+}
+
+.ocean-theme-root.ocean-light .ocean-profile-add-card {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.ocean-theme-root.ocean-light .ocean-profile-add-button {
+    -fx-background-color: rgba(255, 255, 255, 0.88);
+    -fx-border-color: -ocean-color-6;
+}
+
+.ocean-theme-root.ocean-light .ocean-profile-add-icon .svg {
+    -fx-fill: #3b79a8;
+}
+
+.ocean-theme-root.ocean-light .ocean-profile-add-icon .ocean-profile-add-plus {
+    -fx-fill: #1977c9;
+}
+
+.ocean-theme-root.ocean-light .ocean-offline-radio {
+    -fx-text-fill: -ocean-text;
+}
+
+.ocean-theme-root.ocean-light .ocean-offline-radio .radio {
+    -fx-border-color: -ocean-color-4;
+}
+
+.ocean-theme-root.ocean-light .ocean-offline-radio:selected .radio {
+    -fx-border-color: #1977c9;
+}
+
+.ocean-theme-root.ocean-light .ocean-offline-radio:selected .dot {
+    -fx-background-color: #1977c9;
+}
+
+.ocean-theme-root.ocean-light .ocean-offline-create-button {
+    -fx-text-fill: #176ebc;
+    -fx-border-color: #337eb8;
+}
+
+.ocean-theme-root.ocean-light .ocean-profile-detail-name,
+.ocean-theme-root.ocean-light .ocean-account-name {
+    -fx-text-fill: -ocean-text;
+}
+
+.ocean-theme-root.ocean-light .ocean-profile-detail-type,
+.ocean-theme-root.ocean-light .ocean-account-type {
+    -fx-text-fill: derive(-ocean-text, 38%);
+}
+
+.ocean-theme-root.ocean-light .ocean-profile-action .svg,
+.ocean-theme-root.ocean-light .ocean-profile-more .svg {
+    -fx-fill: derive(-ocean-text, 20%);
+}
+
+.ocean-theme-root.ocean-light .ocean-profile-action-danger .svg {
+    -fx-fill: #bf4b5a;
+}
+
+.ocean-theme-root.ocean-light .list-cell .label,
+.ocean-theme-root.ocean-light .list-cell Label,
+.ocean-theme-root.ocean-light .list-cell Text,
+.ocean-theme-root.ocean-light .md-list-cell .label,
+.ocean-theme-root.ocean-light .md-list-cell Label,
+.ocean-theme-root.ocean-light .md-list-cell Text,
+.ocean-theme-root.ocean-light .options-list-item .label,
+.ocean-theme-root.ocean-light .ocean-plugin-card .label,
+.ocean-theme-root.ocean-light .ocean-plugin-card Label {
+    -fx-text-fill: -ocean-text;
+    -fx-fill: -ocean-text;
+}
+
+.ocean-theme-root.ocean-light .ocean-plugin-card Text {
+    -fx-fill: -ocean-text;
+}
+
+.ocean-theme-root.ocean-light .list-cell .svg,
+.ocean-theme-root.ocean-light .md-list-cell .svg,
+.ocean-theme-root.ocean-light .options-list-item .svg,
+.ocean-theme-root.ocean-light .options-sublist-wrapper .expand-icon .svg,
+.ocean-theme-root.ocean-light .ocean-shell-accordion .svg {
+    -fx-fill: derive(-ocean-text, 20%);
+}
+
+.ocean-theme-root.ocean-light .ocean-launch-instance-prompt {
+    -fx-background-color: #bde5ff;
+    -fx-border-color: transparent #2586cf transparent transparent;
+    -fx-text-fill: #1766a2;
+}
+
+.ocean-theme-root.ocean-light .ocean-launch-login-tab {
+    -fx-text-fill: #1370f3;
+}
+
+.ocean-theme-root.ocean-light .ocean-launch-login-tab .svg {
+    -fx-fill: #1370f3;
+}
+
+.ocean-theme-root.ocean-light .ocean-launch-login-tab-active {
+    -fx-background-color: #1370f3;
+    -fx-text-fill: white;
+}
+
+.ocean-theme-root.ocean-light .ocean-launch-login-tab-active .svg {
+    -fx-fill: white;
+}
+
+.ocean-theme-root.ocean-light .ocean-launch-main-button {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #398bd7;
+    -fx-text-fill: #203246;
+}
+
+.ocean-theme-root.ocean-light .ocean-launch-main-button:hover {
+    -fx-background-color: #e6f4ff;
+}
+
+.ocean-theme-root.ocean-light .ocean-outline-button {
+    -fx-border-color: #337eb8;
+    -fx-text-fill: #245f8e;
+}
+
+.ocean-theme-root.ocean-light .ocean-text-button {
+    -fx-text-fill: #216ca5;
+}
+
+.ocean-theme-root.ocean-light .scroll-bar:vertical .thumb,
+.ocean-theme-root.ocean-light .scroll-bar:horizontal .thumb {
+    -fx-background-color: #82b8dc;
+}
+
+.ocean-theme-root.ocean-light .ocean-profile-type-dialog {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #91bddc;
+    -fx-effect: dropshadow(gaussian, rgba(43, 91, 125, 0.22), 18, 0.16, 0, 6);
+}
+
+.ocean-theme-root.ocean-light .ocean-profile-type-dialog .jfx-layout-heading {
+    -fx-border-color: transparent transparent #2f86df transparent;
+}
+
+.ocean-theme-root.ocean-light .ocean-profile-type-title {
+    -fx-text-fill: #2b6fa8;
+}
+
+.ocean-theme-root.ocean-light .ocean-profile-type-option {
+    -fx-text-fill: #304b63;
+}
+
+.ocean-theme-root.ocean-light .ocean-profile-type-option-title {
+    -fx-text-fill: #304b63;
+}
+
+.ocean-theme-root.ocean-light .ocean-profile-type-option .svg {
+    -fx-fill: #405b73;
+}
+
+.ocean-theme-root.ocean-light .ocean-profile-type-option:hover,
+.ocean-theme-root.ocean-light .ocean-profile-type-option-selected {
+    -fx-background-color: #e3f2fd;
+    -fx-text-fill: #176ebc;
+}
+
+.ocean-theme-root.ocean-light .ocean-profile-type-option-selected .svg {
+    -fx-fill: #176ebc;
+}
+
+.ocean-theme-root.ocean-light .ocean-dialog-secondary {
+    -fx-border-color: #7092ad;
+    -fx-text-fill: #304b63;
+}
+
+.ocean-theme-root.ocean-light .ocean-plugin-runtime-status {
+    -fx-background-color: rgba(255, 255, 255, 0.96);
+    -fx-border-color: #96c0f9;
+    -fx-text-fill: #343d4a;
+}
+
+.ocean-theme-root.ocean-light .ocean-interface-mode-control {
+    -fx-background-color: #e5f2fc;
+    -fx-border-color: #9bc4e3;
+}
+
+.ocean-theme-root.ocean-light .ocean-interface-mode-control .label {
+    -fx-text-fill: #244b6b;
+}
+
+/* PayCat-compatible palette overrides.  The palette service publishes the
+ * selected HSL accent through JavaFX's inherited -fx-accent looked-up color;
+ * keeping these selectors at the end lets a custom/preset palette override
+ * the fixed Ocean Theme-blue defaults above without rebuilding any page. */
+.ocean-theme-root.ocean-palette-active,
+.ocean-theme-root.ocean-palette-active * {
+    /* HMCL assigns its Material/Monet colors on a universal selector.  Map
+     * every native role back onto the active PayCat scale so descendants do
+     * not retain HMCL's default blue merely because they are native controls. */
+    -monet-primary: -ocean-accent;
+    -monet-on-primary: white;
+    -monet-primary-container: -ocean-color-4;
+    -monet-on-primary-container: -ocean-text;
+    -monet-primary-fixed: -ocean-color-6;
+    -monet-primary-fixed-dim: -ocean-color-5;
+    -monet-on-primary-fixed: -ocean-text;
+    -monet-on-primary-fixed-variant: -ocean-color-1;
+    -monet-secondary: -ocean-color-2;
+    -monet-on-secondary: white;
+    -monet-secondary-container: -ocean-color-6;
+    -monet-on-secondary-container: -ocean-text;
+    -monet-secondary-fixed: -ocean-color-6;
+    -monet-secondary-fixed-dim: -ocean-color-5;
+    -monet-on-secondary-fixed: -ocean-text;
+    -monet-on-secondary-fixed-variant: -ocean-color-1;
+    -monet-tertiary: -ocean-accent-dark;
+    -monet-on-tertiary: white;
+    -monet-tertiary-container: -ocean-color-5;
+    -monet-on-tertiary-container: -ocean-text;
+    -monet-tertiary-fixed: -ocean-color-6;
+    -monet-tertiary-fixed-dim: -ocean-color-5;
+    -monet-on-tertiary-fixed: -ocean-text;
+    -monet-on-tertiary-fixed-variant: -ocean-color-1;
+    -monet-surface: -ocean-card;
+    -monet-on-surface: -ocean-text;
+    -monet-surface-dim: -ocean-color-6;
+    -monet-surface-bright: -ocean-color-8;
+    -monet-surface-container-lowest: -ocean-color-8;
+    -monet-surface-container-low: -ocean-color-7;
+    -monet-surface-container: -ocean-card;
+    -monet-surface-container-high: -ocean-color-6;
+    -monet-surface-container-highest: -ocean-color-5;
+    -monet-surface-variant: -ocean-color-6;
+    -monet-on-surface-variant: -ocean-text;
+    -monet-background: -ocean-bg-start;
+    -monet-on-background: -ocean-text;
+    -monet-outline: -ocean-color-4;
+    -monet-outline-variant: -ocean-color-6;
+    -monet-inverse-surface: -ocean-text;
+    -monet-inverse-on-surface: -ocean-card;
+    -monet-inverse-primary: -ocean-accent-light;
+    -monet-surface-tint: -ocean-accent;
+    -monet-primary-seed: -ocean-accent;
+    -monet-primary-transparent-50: -ocean-accent-transparent-50;
+    -monet-secondary-container-transparent-50: -ocean-color-6-transparent-50;
+    -monet-surface-transparent-50: -ocean-card-transparent-50;
+    -monet-surface-transparent-80: -ocean-card-transparent-80;
+    -monet-on-surface-variant-transparent-38: -ocean-text-transparent-38;
+    -monet-surface-container-low-transparent-80: -ocean-color-7-transparent-80;
+    -monet-secondary-container-transparent-80: -ocean-color-6-transparent-80;
+    -monet-inverse-surface-transparent-80: -ocean-text-transparent-38;
+}
+
+/* Replace the plugin's original blue fallback surfaces as well as HMCL's
+ * Monet roles.  These controls are shared by native and custom pages, so one
+ * palette switch now updates the whole existing scene graph. */
+.ocean-theme-root.ocean-palette-active .card,
+.ocean-theme-root.ocean-palette-active .card-no-padding,
+.ocean-theme-root.ocean-palette-active .card-non-transparent,
+.ocean-theme-root.ocean-palette-active .installer-item-wrapper:card,
+.ocean-theme-root.ocean-palette-active .ocean-plugin-card {
+    -fx-background-color: -ocean-card;
+    -fx-border-color: -ocean-color-5;
+}
+
+.ocean-theme-root.ocean-palette-active .options-list-item,
+.ocean-theme-root.ocean-palette-active .options-sublist .options-list-item {
+    -fx-background-color: -ocean-card;
+    -fx-border-color: -ocean-color-6;
+}
+
+.ocean-theme-root.ocean-palette-active .text-field,
+.ocean-theme-root.ocean-palette-active .combo-box,
+.ocean-theme-root.ocean-palette-active .choice-box,
+.ocean-theme-root.ocean-palette-active .jfx-combo-box {
+    -fx-background-color: -ocean-card;
+    -fx-border-color: -ocean-color-5;
+    -fx-text-fill: -ocean-text;
+    -fx-prompt-text-fill: -ocean-text-transparent-38;
+}
+
+/* ComboBox is painted as two separate skin regions.  Styling only the outer
+ * control left the right-hand arrow cell on HMCL's old palette, which is why
+ * the small triangle in the game-window selector looked different. */
+.ocean-theme-root.ocean-palette-active .combo-box > .arrow-button,
+.ocean-theme-root.ocean-palette-active .choice-box > .open-button {
+    -fx-background-color: -ocean-card;
+    -fx-border-color: transparent transparent transparent -ocean-color-5;
+    -fx-border-width: 0 0 0 1px;
+}
+
+.ocean-theme-root.ocean-palette-active .combo-box > .arrow-button > .arrow,
+.ocean-theme-root.ocean-palette-active .choice-box > .open-button > .arrow {
+    -fx-background-color: -ocean-text;
+}
+
+/* HMCL's game-window controls use JFoenix rather than the stock ComboBox
+ * skin. The visible arrow lives beside a separately bound value container,
+ * so it needs the same palette treatment explicitly. */
+.ocean-theme-root.ocean-palette-active .jfx-combo-box > .arrow-button {
+    -fx-background-color: -ocean-card;
+    -fx-border-color: transparent transparent transparent -ocean-color-5;
+    -fx-border-width: 0 0 0 1px;
+}
+
+.ocean-theme-root.ocean-palette-active .jfx-combo-box .arrow,
+.ocean-theme-root.ocean-palette-active .jfx-combo-box .input-line,
+.ocean-theme-root.ocean-palette-active .jfx-combo-box .input-focused-line {
+    -fx-background-color: -ocean-text;
+}
+
+.ocean-theme-root.ocean-palette-active .jfx-combo-box .text,
+.ocean-theme-root.ocean-palette-active .jfx-combo-box .text-field,
+.ocean-theme-root.ocean-palette-active .jfx-combo-box .combo-box-selected-value-container .label,
+.ocean-theme-root.ocean-palette-active .jfx-combo-box .combo-box-selected-value-container Label,
+.ocean-theme-root.ocean-palette-active .jfx-combo-box .prompt-text {
+    -fx-fill: -ocean-text;
+    -fx-text-fill: -ocean-text;
+}
+
+.ocean-theme-root.ocean-palette-active .combo-box:disabled > .arrow-button,
+.ocean-theme-root.ocean-palette-active .choice-box:disabled > .open-button {
+    -fx-background-color: -ocean-color-7;
+}
+
+.ocean-theme-root.ocean-palette-active .jfx-button-border {
+    -fx-border-color: -ocean-color-4;
+    -fx-text-fill: -ocean-text;
+}
+
+.ocean-theme-root.ocean-palette-active .jfx-button-border .text,
+.ocean-theme-root.ocean-palette-active .jfx-button-border .label {
+    -fx-fill: -ocean-text;
+    -fx-text-fill: -ocean-text;
+}
+
+.ocean-theme-root.ocean-palette-active .list-cell:filled,
+.ocean-theme-root.ocean-palette-active .jfx-list-cell:filled,
+.ocean-theme-root.ocean-palette-active .md-list-cell {
+    -fx-background-color: -ocean-card;
+    -fx-border-color: transparent transparent -ocean-color-6 transparent;
+    -fx-text-fill: -ocean-text;
+}
+
+.ocean-theme-root.ocean-palette-active .list-cell .label,
+.ocean-theme-root.ocean-palette-active .list-cell Label,
+.ocean-theme-root.ocean-palette-active .list-cell Text,
+.ocean-theme-root.ocean-palette-active .md-list-cell .label,
+.ocean-theme-root.ocean-palette-active .md-list-cell Label,
+.ocean-theme-root.ocean-palette-active .md-list-cell Text,
+.ocean-theme-root.ocean-palette-active .ocean-plugin-card .label,
+.ocean-theme-root.ocean-palette-active .ocean-plugin-card Label,
+.ocean-theme-root.ocean-palette-active .ocean-plugin-card Text {
+    -fx-text-fill: -ocean-text;
+    -fx-fill: -ocean-text;
+}
+
+.ocean-theme-root.ocean-palette-active .list-cell .svg,
+.ocean-theme-root.ocean-palette-active .md-list-cell .svg,
+.ocean-theme-root.ocean-palette-active .options-list-item .svg,
+.ocean-theme-root.ocean-palette-active .options-sublist-wrapper .expand-icon .svg {
+    -fx-fill: -ocean-text;
+}
+
+.ocean-theme-root.ocean-palette-active .scroll-bar:vertical .thumb,
+.ocean-theme-root.ocean-palette-active .scroll-bar:horizontal .thumb {
+    -fx-background-color: -ocean-color-4;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-launch-glow {
+    -fx-background-color: radial-gradient(center 50% 50%, radius 50%,
+        -ocean-accent-transparent-10,
+        -ocean-accent-transparent-04,
+        transparent);
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-profile-detail-avatar {
+    -fx-effect: dropshadow(gaussian, -ocean-color-5, 8, 0.12, 0, 2);
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-top-tab:hover {
+    -fx-background-color: -ocean-accent-transparent-10;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-top-tab-active:hover {
+    -fx-background-color: white;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-shell-sidebar-item,
+.ocean-theme-root.ocean-palette-active .ocean-outline-button,
+.ocean-theme-root.ocean-palette-active .ocean-profile-add-button,
+.ocean-theme-root.ocean-palette-active .ocean-profile-action,
+.ocean-theme-root.ocean-palette-active .ocean-profile-more,
+.ocean-theme-root.ocean-palette-active .ocean-profile-type-option {
+    -jfx-rippler-fill: -ocean-accent-transparent-50;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-launch-log {
+    -fx-text-fill: derive(-ocean-text, 34%);
+    -fx-fill: derive(-ocean-text, 34%);
+}
+
+.ocean-theme-root.ocean-palette-active .card,
+.ocean-theme-root.ocean-palette-active .card-no-padding,
+.ocean-theme-root.ocean-palette-active .card-non-transparent,
+.ocean-theme-root.ocean-palette-active .installer-item-wrapper:card,
+.ocean-theme-root.ocean-palette-active .ocean-shell-card,
+.ocean-theme-root.ocean-palette-active .ocean-plugin-card {
+    -fx-effect: dropshadow(gaussian, -ocean-accent-transparent-10, 8, 0.10, 0, 2);
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-profile-type-dialog {
+    -fx-effect: dropshadow(gaussian, -ocean-accent-transparent-10, 18, 0.16, 0, 6);
+}
+
+.ocean-theme-root.ocean-palette-active .jfx-tool-bar,
+.ocean-theme-root.ocean-palette-active .jfx-tool-bar.background,
+.ocean-theme-root.ocean-palette-active .jfx-tool-bar.gray-background {
+    -fx-background-color: linear-gradient(to right,
+        -ocean-title-left,
+        -ocean-title-mid-left 33%,
+        -ocean-title-mid-right 67%,
+        -ocean-title-right);
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-top-tab-active {
+    -fx-text-fill: -fx-accent;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-top-tab-active .svg {
+    -fx-fill: -fx-accent;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-shell-sidebar-item-active,
+.ocean-theme-root.ocean-palette-active .ocean-sidebar .advanced-list-item:selected > .rippler-container > .container,
+.ocean-theme-root.ocean-palette-active .ocean-sidebar .navigation-drawer-item:active > .rippler-container > .container {
+    -fx-background-color: derive(-fx-accent, 72%);
+    -fx-border-color: -fx-accent;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-shell-sidebar-item-active,
+.ocean-theme-root.ocean-palette-active .ocean-shell-sidebar-item-active .svg {
+    -fx-text-fill: -fx-accent;
+    -fx-fill: -fx-accent;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-jfx-primary,
+.ocean-theme-root.ocean-palette-active .jfx-button-raised,
+.ocean-theme-root.ocean-palette-active .accent-button,
+.ocean-theme-root.ocean-palette-active .ocean-dialog-primary {
+    -fx-background-color: -fx-accent;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-outline-button,
+.ocean-theme-root.ocean-palette-active .ocean-shell-field,
+.ocean-theme-root.ocean-palette-active .ocean-shell-combo,
+.ocean-theme-root.ocean-palette-active .ocean-account-row-selected {
+    -fx-border-color: -fx-accent;
+}
+
+.ocean-theme-root.ocean-palette-active .jfx-decorator-content-container {
+    -fx-background-color: linear-gradient(to bottom right,
+        -ocean-bg-start,
+        -ocean-bg-end);
+}
+
+.ocean-theme-root.ocean-dark.ocean-theme-root .jfx-decorator-content-container {
+    -fx-background-color: linear-gradient(to bottom right,
+        -ocean-bg-start,
+        -ocean-bg-end);
+}
+
+/* PCL Nex keeps the navigation column and the content canvas as distinct
+ * surfaces. Paint the canvas itself so it does not flatten into the window
+ * background when a custom palette is active. */
+.ocean-theme-root.ocean-palette-active .ocean-shell-page {
+    -fx-background-color: -ocean-bg-end;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-shell-content,
+.ocean-theme-root.ocean-palette-active .ocean-launch-canvas {
+    -fx-background-color:
+        linear-gradient(to bottom right, -ocean-bg-start 0%, -ocean-bg-end 100%);
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-shell-card-title,
+.ocean-theme-root.ocean-palette-active .ocean-crk-theme-label {
+    -fx-text-fill: -fx-accent;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-shell-card,
+.ocean-theme-root.ocean-palette-active .ocean-crk-theme-radio .radio {
+    -fx-background-color: -ocean-card;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-shell-card {
+    -fx-border-color: derive(-fx-accent, 72%);
+}
+
+.ocean-theme-root.ocean-light .ocean-crk-theme-radio .radio {
+    -fx-background-color: white;
+}
+
+.ocean-theme-root.ocean-dark.ocean-theme-root .ocean-crk-theme-radio .radio {
+    -fx-background-color: -ocean-card;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-profile-type-option:hover,
+.ocean-theme-root.ocean-palette-active .ocean-profile-type-option-selected {
+    -fx-background-color: derive(-fx-accent, 72%);
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-profile-type-option-selected .svg,
+.ocean-theme-root.ocean-palette-active .ocean-offline-create-button {
+    -fx-fill: -fx-accent;
+    -fx-text-fill: -fx-accent;
+}
+
+/* Remove the last fixed-blue remnants from launch/profile dialogs.  These
+ * selectors deliberately come last because both HMCL and JFoenix contribute
+ * light-mode rules with their own blue borders and text colors. */
+.ocean-theme-root.ocean-palette-active .ocean-launch-notice,
+.ocean-theme-root.ocean-palette-active .ocean-launch-instance-prompt {
+    -fx-background-color: derive(-fx-accent, 78%);
+    -fx-border-color: transparent -fx-accent transparent transparent;
+    -fx-text-fill: derive(-fx-accent, -38%);
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-launch-notice {
+    -fx-border-color: -fx-accent transparent transparent -fx-accent;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-launch-main-button,
+.ocean-theme-root.ocean-palette-active .ocean-outline-button,
+.ocean-theme-root.ocean-palette-active .ocean-profile-add-button,
+.ocean-theme-root.ocean-palette-active .ocean-launch-account-button,
+.ocean-theme-root.ocean-palette-active .ocean-offline-create-button {
+    -fx-border-color: -fx-accent;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-profile-actions {
+    -fx-background-color: derive(-ocean-card, -4%);
+    -fx-border-color: derive(-fx-accent, 50%);
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-profile-action .svg,
+.ocean-theme-root.ocean-palette-active .ocean-profile-more .svg {
+    -fx-fill: -ocean-text;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-outline-button,
+.ocean-theme-root.ocean-palette-active .ocean-outline-button .text,
+.ocean-theme-root.ocean-palette-active .ocean-outline-button .label {
+    -fx-text-fill: -ocean-text;
+    -fx-fill: -ocean-text;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-launch-main-button {
+    -fx-background-color: -ocean-card;
+    -fx-text-fill: -ocean-text;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-launch-main-button:hover,
+.ocean-theme-root.ocean-palette-active .ocean-outline-button:hover,
+.ocean-theme-root.ocean-palette-active .ocean-profile-add-button:hover,
+.ocean-theme-root.ocean-palette-active .ocean-launch-account-button:hover {
+    -fx-background-color: derive(-fx-accent, 86%);
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-launch-login-tab,
+.ocean-theme-root.ocean-palette-active .ocean-text-button,
+.ocean-theme-root.ocean-palette-active .ocean-text-button .text,
+.ocean-theme-root.ocean-palette-active .ocean-text-button .label,
+.ocean-theme-root.ocean-palette-active .ocean-offline-create-button {
+    -fx-text-fill: -fx-accent;
+    -fx-fill: -fx-accent;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-launch-login-tab .svg,
+.ocean-theme-root.ocean-palette-active .ocean-launch-account-icon .svg,
+.ocean-theme-root.ocean-palette-active .ocean-launch-account-button .svg,
+.ocean-theme-root.ocean-palette-active .ocean-profile-add-icon .svg,
+.ocean-theme-root.ocean-palette-active .ocean-profile-add-icon .ocean-profile-add-plus {
+    -fx-fill: -fx-accent;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-launch-login-tab-active {
+    -fx-background-color: -fx-accent;
+    -fx-text-fill: white;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-launch-login-tab-active .svg {
+    -fx-fill: white;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-shell-check .box,
+.ocean-theme-root.ocean-palette-active .ocean-offline-radio .radio {
+    -fx-border-color: derive(-fx-accent, 20%);
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-offline-radio:selected .radio {
+    -fx-border-color: -fx-accent;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-offline-radio:selected .dot {
+    -fx-background-color: -fx-accent;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-shell-accordion,
+.ocean-theme-root.ocean-palette-active .ocean-account-row,
+.ocean-theme-root.ocean-palette-active .ocean-profile-actions,
+.ocean-theme-root.ocean-palette-active .ocean-plugin-runtime-status,
+.ocean-theme-root.ocean-palette-active .ocean-interface-mode-control {
+    -fx-border-color: derive(-fx-accent, 65%);
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-shell-accordion:hover,
+.ocean-theme-root.ocean-palette-active .ocean-account-row:hover,
+.ocean-theme-root.ocean-palette-active .ocean-account-row-selected {
+    -fx-border-color: -fx-accent;
+}
+
+.ocean-theme-root.ocean-palette-active .scroll-bar:vertical .thumb,
+.ocean-theme-root.ocean-palette-active .scroll-bar:horizontal .thumb {
+    -fx-background-color: derive(-fx-accent, 55%);
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-shell-sidebar,
+.ocean-theme-root.ocean-palette-active .ocean-sidebar {
+    -fx-border-color: transparent derive(-fx-accent, 58%) transparent transparent;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-shell-sidebar-scroll,
+.ocean-theme-root.ocean-palette-active .ocean-shell-sidebar-scroll > .viewport {
+    -fx-background-color: -ocean-sidebar;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-profile-type-dialog {
+    -fx-background-color: -ocean-card;
+    -fx-border-color: derive(-fx-accent, 45%);
+}
+
+.ocean-theme-root.ocean-light .ocean-profile-type-dialog {
+    -fx-background-color: white;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-profile-type-dialog .jfx-layout-heading {
+    -fx-border-color: transparent transparent -fx-accent transparent;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-profile-type-title,
+.ocean-theme-root.ocean-palette-active .ocean-profile-type-title .text {
+    -fx-text-fill: -fx-accent;
+    -fx-fill: -fx-accent;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-profile-type-option,
+.ocean-theme-root.ocean-palette-active .ocean-profile-type-option-title {
+    -fx-text-fill: -ocean-text;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-profile-type-option .svg {
+    -fx-fill: derive(-ocean-text, 18%);
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-profile-type-option:hover,
+.ocean-theme-root.ocean-palette-active .ocean-profile-type-option-selected {
+    -fx-background-color: derive(-fx-accent, 82%);
+    -fx-text-fill: derive(-fx-accent, -30%);
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-profile-type-option-selected .svg {
+    -fx-fill: -fx-accent;
+}
+
+.ocean-theme-root .ocean-dialog-primary,
+.ocean-theme-root .ocean-dialog-secondary,
+.ocean-theme-root.ocean-light .ocean-dialog-primary,
+.ocean-theme-root.ocean-light .ocean-dialog-secondary,
+.ocean-theme-root.ocean-palette-active .ocean-dialog-primary,
+.ocean-theme-root.ocean-palette-active .ocean-dialog-secondary {
+    -ocean-dialog-button-color: -ocean-text;
+    -fx-text-fill: -ocean-dialog-button-color;
+    -fx-fill: -ocean-dialog-button-color;
+}
+
+.ocean-theme-root .ocean-dialog-primary,
+.ocean-theme-root.ocean-light .ocean-dialog-primary,
+.ocean-theme-root.ocean-palette-active .ocean-dialog-primary {
+    -fx-background-color: -ocean-card;
+    -fx-border-color: -fx-accent;
+    -fx-border-width: 1px;
+    -fx-border-radius: 4px;
+}
+
+.ocean-theme-root .ocean-dialog-secondary,
+.ocean-theme-root.ocean-light .ocean-dialog-secondary,
+.ocean-theme-root.ocean-palette-active .ocean-dialog-secondary {
+    -fx-background-color: transparent;
+    -fx-border-color: -ocean-dialog-button-color;
+}
+
+.ocean-theme-root .ocean-dialog-primary:disabled,
+.ocean-theme-root.ocean-light .ocean-dialog-primary:disabled,
+.ocean-theme-root.ocean-palette-active .ocean-dialog-primary:disabled {
+    -ocean-dialog-button-color: -ocean-text;
+    -fx-background-color: -ocean-card-transparent-50;
+    -fx-border-color: -ocean-dialog-button-color;
+    -fx-opacity: 0.38;
+}
+
+.ocean-theme-root .ocean-dialog-primary .text,
+.ocean-theme-root .ocean-dialog-primary .label,
+.ocean-theme-root .ocean-dialog-primary .svg,
+.ocean-theme-root .ocean-dialog-secondary .text,
+.ocean-theme-root .ocean-dialog-secondary .label,
+.ocean-theme-root .ocean-dialog-secondary .svg,
+.ocean-theme-root.ocean-light .ocean-dialog-primary .text,
+.ocean-theme-root.ocean-light .ocean-dialog-primary .label,
+.ocean-theme-root.ocean-light .ocean-dialog-primary .svg,
+.ocean-theme-root.ocean-light .ocean-dialog-secondary .text,
+.ocean-theme-root.ocean-light .ocean-dialog-secondary .label,
+.ocean-theme-root.ocean-light .ocean-dialog-secondary .svg,
+.ocean-theme-root.ocean-palette-active .ocean-dialog-primary .text,
+.ocean-theme-root.ocean-palette-active .ocean-dialog-primary .label,
+.ocean-theme-root.ocean-palette-active .ocean-dialog-primary .svg,
+.ocean-theme-root.ocean-palette-active .ocean-dialog-secondary .text,
+.ocean-theme-root.ocean-palette-active .ocean-dialog-secondary .label,
+.ocean-theme-root.ocean-palette-active .ocean-dialog-secondary .svg {
+    -fx-text-fill: -ocean-dialog-button-color;
+    -fx-fill: -ocean-dialog-button-color;
+}
+
+/* Plugin management is built by HMCL itself and contains a few fixed-blue
+ * inline/default styles.  Keep the Ocean Theme mode switch and plugin metadata on the
+ * same PayCat scale as the rest of the active CRK theme. */
+.ocean-theme-root.ocean-palette-active .ocean-interface-mode-control,
+.ocean-theme-root.ocean-palette-active .ocean-plugin-runtime-status {
+    -fx-background-color: -ocean-color-7;
+    -fx-border-color: -ocean-color-5;
+    -fx-text-fill: -ocean-text;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-interface-mode-control .label,
+.ocean-theme-root.ocean-palette-active .ocean-plugin-runtime-status .label {
+    -fx-text-fill: -ocean-text;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-interface-mode-button {
+    -fx-background-color: -fx-accent;
+    -fx-text-fill: white;
+    -jfx-rippler-fill: derive(-fx-accent, 55%);
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-interface-mode-button .text {
+    -fx-fill: white;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-interface-mode-button:hover {
+    -fx-background-color: -ocean-accent-dark;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-plugin-type {
+    -fx-text-fill: -fx-accent;
+}
+
+/* Native HMCL pages contribute their own sidebar/list/link rules.  These
+ * final selectors remove blue-tinted text and hover states that otherwise
+ * survive when a non-blue PayCat palette is active. */
+.ocean-theme-root.ocean-palette-active .ocean-sidebar .advanced-list-item:selected .title,
+.ocean-theme-root.ocean-palette-active .ocean-sidebar .advanced-list-item:selected .subtitle,
+.ocean-theme-root.ocean-palette-active .ocean-sidebar .advanced-list-item:selected Text,
+.ocean-theme-root.ocean-palette-active .ocean-sidebar .advanced-list-item:selected Label,
+.ocean-theme-root.ocean-palette-active .ocean-sidebar .advanced-list-item:selected .svg,
+.ocean-theme-root.ocean-palette-active .ocean-sidebar .navigation-drawer-item:active Text,
+.ocean-theme-root.ocean-palette-active .ocean-sidebar .navigation-drawer-item:active Label,
+.ocean-theme-root.ocean-palette-active .ocean-sidebar .navigation-drawer-item:active .svg {
+    -fx-text-fill: -fx-accent;
+    -fx-fill: -fx-accent;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-content .hyperlink,
+.ocean-theme-root.ocean-palette-active .ocean-content .url-label,
+.ocean-theme-root.ocean-palette-active .ocean-shell-content .hyperlink,
+.ocean-theme-root.ocean-palette-active .ocean-shell-content .url-label {
+    -fx-text-fill: -fx-accent;
+}
+
+.ocean-theme-root.ocean-palette-active .card:hover,
+.ocean-theme-root.ocean-palette-active .card-no-padding:hover,
+.ocean-theme-root.ocean-palette-active .card-non-transparent:hover,
+.ocean-theme-root.ocean-palette-active .installer-item-wrapper:card:hover,
+.ocean-theme-root.ocean-palette-active .options-list-item:hover,
+.ocean-theme-root.ocean-palette-active .options-sublist .options-list-item:hover,
+.ocean-theme-root.ocean-palette-active .ocean-account-row:hover,
+.ocean-theme-root.ocean-palette-active .ocean-shell-accordion:hover {
+    -fx-border-color: -fx-accent;
+}
+
+.ocean-theme-root.ocean-palette-active .list-cell:filled:hover,
+.ocean-theme-root.ocean-palette-active .jfx-list-cell:filled:hover,
+.ocean-theme-root.ocean-palette-active .list-cell:filled:selected,
+.ocean-theme-root.ocean-palette-active .jfx-list-cell:filled:selected,
+.ocean-theme-root.ocean-palette-active .md-list-cell:selected,
+.ocean-theme-root.ocean-palette-active .ocean-profile-action:hover,
+.ocean-theme-root.ocean-palette-active .ocean-profile-more:hover {
+    -fx-background-color: -ocean-color-7;
+}
+
+.ocean-theme-root.ocean-dark.ocean-palette-active .list-cell:filled:hover,
+.ocean-theme-root.ocean-dark.ocean-palette-active .jfx-list-cell:filled:hover,
+.ocean-theme-root.ocean-dark.ocean-palette-active .list-cell:filled:selected,
+.ocean-theme-root.ocean-dark.ocean-palette-active .jfx-list-cell:filled:selected,
+.ocean-theme-root.ocean-dark.ocean-palette-active .md-list-cell:selected,
+.ocean-theme-root.ocean-dark.ocean-palette-active .ocean-profile-action:hover,
+.ocean-theme-root.ocean-dark.ocean-palette-active .ocean-profile-more:hover {
+    -fx-background-color: -ocean-color-6;
+}
+
+.ocean-theme-root.ocean-palette-active .launch-pane > .jfx-button,
+.ocean-theme-root.ocean-palette-active .ocean-launch-login-tab-active {
+    -fx-background-color: -fx-accent;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-launch-offline-skin,
+.ocean-theme-root.ocean-palette-active .ocean-profile-avatar-large,
+.ocean-theme-root.ocean-palette-active .ocean-profile-avatar {
+    -fx-effect: dropshadow(gaussian, -ocean-color-5, 10, 0.12, 0, 2);
+}
+
+/* Final Ocean Theme CRK fidelity pass.  The multiplayer content intentionally keeps
+ * its PCL Nex structure; these rules only refine the shared window chrome and
+ * the non-multiplayer shell controls. */
+.ocean-theme-root .ocean-top-tabs {
+    -fx-padding: 0 18px;
+}
+
+.ocean-theme-root .ocean-top-tab {
+    -fx-min-height: 27px;
+    -fx-pref-height: 27px;
+    -fx-max-height: 27px;
+    -fx-padding: 0 14px;
+    -fx-background-radius: 13.5px;
+    -fx-font-size: 13px;
+    -fx-graphic-text-gap: 8px;
+    -jfx-rippler-fill: transparent;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-top-tab {
+    -fx-background-color: -ocean-color-8-transparent-01;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-top-tab:hover {
+    -fx-background-color: -ocean-color-8-transparent-20;
+}
+
+.ocean-theme-root .ocean-top-tab:pressed,
+.ocean-theme-root.ocean-palette-active .ocean-top-tab:pressed {
+    -fx-background-color: -ocean-color-8-transparent-47;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-top-tab-active,
+.ocean-theme-root.ocean-palette-active .ocean-top-tab-active:hover,
+.ocean-theme-root.ocean-palette-active .ocean-top-tab-active:pressed {
+    -fx-background-color: white;
+}
+
+.ocean-theme-root .ocean-shell-sidebar-item,
+.ocean-theme-root.ocean-palette-active .ocean-shell-sidebar-item {
+    -fx-padding: 0 6px;
+    -fx-graphic-text-gap: 10px;
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -jfx-rippler-fill: -ocean-accent-transparent-10;
+}
+
+.ocean-theme-root .ocean-shell-sidebar-item:hover,
+.ocean-theme-root.ocean-palette-active .ocean-shell-sidebar-item:hover {
+    -fx-background-color: -ocean-accent-transparent-10;
+}
+
+.ocean-theme-root .ocean-shell-sidebar-item-active,
+.ocean-theme-root .ocean-shell-sidebar-item-active:hover,
+.ocean-theme-root.ocean-light .ocean-shell-sidebar-item-active,
+.ocean-theme-root.ocean-palette-active .ocean-shell-sidebar-item-active,
+.ocean-theme-root.ocean-palette-active .ocean-shell-sidebar-item-active:hover {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent transparent -fx-accent;
+    -fx-border-width: 0 0 0 5px;
+    -fx-text-fill: -fx-accent;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-sidebar .advanced-list-item:selected > .rippler-container > .container,
+.ocean-theme-root.ocean-palette-active .ocean-sidebar .navigation-drawer-item:active > .rippler-container > .container {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent transparent -fx-accent;
+    -fx-border-width: 0 0 0 5px;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-shell-sidebar,
+.ocean-theme-root.ocean-palette-active .ocean-sidebar {
+    -fx-border-color: transparent;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.08), 4, 0, 2, 0);
+}
+
+.ocean-theme-root .ocean-shell-card,
+.ocean-theme-root.ocean-palette-active .ocean-shell-card,
+.ocean-theme-root.ocean-light .ocean-shell-card {
+    -fx-padding: 12px 15px 15px 15px;
+    -fx-background-radius: 5px;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-border-radius: 5px;
+    -fx-effect: dropshadow(gaussian, rgba(51, 62, 72, 0.10), 3, 0.07, 0, 1);
+}
+
+.ocean-theme-root.ocean-dark .ocean-shell-card {
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.28), 5, 0.08, 0, 1);
+}
+
+/* Plugin cards occur in long, scrolling lists. Borders retain their grouping
+ * without allocating a Gaussian shadow surface for every row. */
+.ocean-theme-root .ocean-plugin-card,
+.ocean-theme-root.ocean-light .ocean-plugin-card,
+.ocean-theme-root.ocean-palette-active .ocean-plugin-card {
+    -fx-effect: null;
+}
+
+.ocean-theme-root .ocean-shell-card:hover,
+.ocean-theme-root.ocean-palette-active .ocean-shell-card:hover,
+.ocean-theme-root.ocean-light .ocean-shell-card:hover {
+    -fx-border-color: transparent;
+    -fx-effect: dropshadow(gaussian, -ocean-accent-transparent-10, 6, 0.10, 0, 2);
+}
+
+.ocean-theme-root .ocean-shell-card-title,
+.ocean-theme-root.ocean-light .ocean-shell-card-title,
+.ocean-theme-root.ocean-palette-active .ocean-shell-card-title,
+.ocean-theme-root.ocean-palette-active .ocean-crk-theme-label {
+    -fx-text-fill: -ocean-text;
+    -fx-fill: -ocean-text;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.ocean-theme-root .ocean-shell-card:hover .ocean-shell-card-title,
+.ocean-theme-root.ocean-palette-active .ocean-shell-card:hover .ocean-shell-card-title {
+    -fx-text-fill: -ocean-color-2;
+    -fx-fill: -ocean-color-2;
+}
+
+.ocean-theme-root .ocean-toolbox-grid {
+    -fx-alignment: center;
+}
+
+.ocean-theme-root .ocean-cave-card,
+.ocean-theme-root.ocean-light .ocean-cave-card,
+.ocean-theme-root.ocean-palette-active .ocean-cave-card {
+    -fx-cursor: hand;
+    -fx-background-color: -ocean-card;
+    -fx-border-color: -ocean-accent-transparent-10;
+    -fx-border-width: 0 0 0 3px;
+    -fx-padding: 12px 15px 15px 13px;
+}
+
+.ocean-theme-root .ocean-cave-card:hover,
+.ocean-theme-root.ocean-light .ocean-cave-card:hover,
+.ocean-theme-root.ocean-palette-active .ocean-cave-card:hover {
+    -fx-background-color: -ocean-color-7;
+    -fx-border-color: -fx-accent;
+    -fx-effect: dropshadow(gaussian, -ocean-accent-transparent-10, 6, 0.10, 0, 2);
+}
+
+.ocean-theme-root.ocean-dark .ocean-cave-card:hover {
+    -fx-background-color: -ocean-color-6;
+}
+
+.ocean-theme-root .ocean-cave-message,
+.ocean-theme-root.ocean-light .ocean-cave-message,
+.ocean-theme-root.ocean-palette-active .ocean-cave-message {
+    -fx-text-fill: -ocean-text;
+    -fx-fill: -ocean-text;
+    -fx-font-size: 13px;
+    -fx-line-spacing: 2px;
+}
+
+/* A single looked-up role drives an outline button's border, text and icon.
+ * Updating the decorator palette therefore recolors every part in one CSS pass. */
+.ocean-theme-root .ocean-outline-button,
+.ocean-theme-root.ocean-light .ocean-outline-button,
+.ocean-theme-root.ocean-palette-active .ocean-outline-button {
+    -ocean-button-color: -ocean-text;
+    -fx-min-height: 35px;
+    -fx-padding: 0 13px;
+    -fx-background-color: -ocean-card-transparent-50;
+    -fx-background-radius: 3px;
+    -fx-border-color: -ocean-button-color;
+    -fx-border-width: 1px;
+    -fx-border-radius: 3px;
+    -fx-text-fill: -ocean-button-color;
+    -jfx-rippler-fill: -ocean-accent-transparent-10;
+}
+
+.ocean-theme-root .ocean-outline-button:hover,
+.ocean-theme-root.ocean-light .ocean-outline-button:hover,
+.ocean-theme-root.ocean-palette-active .ocean-outline-button:hover,
+.ocean-theme-root .ocean-outline-button:pressed,
+.ocean-theme-root.ocean-light .ocean-outline-button:pressed,
+.ocean-theme-root.ocean-palette-active .ocean-outline-button:pressed {
+    -ocean-button-color: -fx-accent;
+    -fx-background-color: -ocean-color-7;
+}
+
+.ocean-theme-root .ocean-outline-button.ocean-jfx-primary,
+.ocean-theme-root.ocean-light .ocean-outline-button.ocean-jfx-primary,
+.ocean-theme-root.ocean-palette-active .ocean-outline-button.ocean-jfx-primary,
+.ocean-theme-root .ocean-outline-button.ocean-jfx-primary:hover,
+.ocean-theme-root .ocean-outline-button.ocean-jfx-primary:pressed,
+.ocean-theme-root.ocean-palette-active .ocean-outline-button.ocean-jfx-primary:hover,
+.ocean-theme-root.ocean-palette-active .ocean-outline-button.ocean-jfx-primary:pressed {
+    -ocean-button-color: white;
+    -fx-background-color: -fx-accent;
+}
+
+.ocean-theme-root .ocean-outline-button.ocean-ce-highlight-button,
+.ocean-theme-root.ocean-light .ocean-outline-button.ocean-ce-highlight-button,
+.ocean-theme-root.ocean-palette-active .ocean-outline-button.ocean-ce-highlight-button,
+.ocean-theme-root .ocean-outline-button.ocean-ce-highlight-button:hover,
+.ocean-theme-root .ocean-outline-button.ocean-ce-highlight-button:pressed,
+.ocean-theme-root.ocean-palette-active .ocean-outline-button.ocean-ce-highlight-button:hover,
+.ocean-theme-root.ocean-palette-active .ocean-outline-button.ocean-ce-highlight-button:pressed {
+    -ocean-button-color: -fx-accent;
+    -fx-background-color: -ocean-card;
+}
+
+.ocean-theme-root .ocean-outline-button:disabled {
+    -ocean-button-color: -ocean-text-transparent-38;
+    -fx-background-color: -ocean-card-transparent-50;
+    -fx-opacity: 1;
+}
+
+.ocean-theme-root .ocean-outline-button .text,
+.ocean-theme-root .ocean-outline-button .label,
+.ocean-theme-root .ocean-outline-button .svg {
+    -fx-fill: -ocean-button-color;
+    -fx-text-fill: -ocean-button-color;
+}
+
+/* PCL Nex ColorState.Red is fixed across palettes: RedDark normally,
+ * RedLight over RedBack on hover. */
+.ocean-theme-root .ocean-outline-button.ocean-danger-button,
+.ocean-theme-root.ocean-light .ocean-outline-button.ocean-danger-button,
+.ocean-theme-root.ocean-palette-active .ocean-outline-button.ocean-danger-button {
+    -ocean-button-color: #ce2111;
+    -fx-background-color: transparent;
+    -fx-border-color: -ocean-button-color;
+    -jfx-rippler-fill: rgba(255, 76, 76, 0.32);
+}
+
+.ocean-theme-root .ocean-outline-button.ocean-danger-button .text,
+.ocean-theme-root .ocean-outline-button.ocean-danger-button .label,
+.ocean-theme-root .ocean-outline-button.ocean-danger-button .svg,
+.ocean-theme-root.ocean-light .ocean-outline-button.ocean-danger-button .text,
+.ocean-theme-root.ocean-light .ocean-outline-button.ocean-danger-button .label,
+.ocean-theme-root.ocean-light .ocean-outline-button.ocean-danger-button .svg,
+.ocean-theme-root.ocean-palette-active .ocean-outline-button.ocean-danger-button .text,
+.ocean-theme-root.ocean-palette-active .ocean-outline-button.ocean-danger-button .label,
+.ocean-theme-root.ocean-palette-active .ocean-outline-button.ocean-danger-button .svg {
+    -fx-text-fill: -ocean-button-color;
+    -fx-fill: -ocean-button-color;
+}
+
+.ocean-theme-root .ocean-outline-button.ocean-danger-button:hover,
+.ocean-theme-root.ocean-light .ocean-outline-button.ocean-danger-button:hover,
+.ocean-theme-root.ocean-palette-active .ocean-outline-button.ocean-danger-button:hover,
+.ocean-theme-root .ocean-outline-button.ocean-danger-button:pressed,
+.ocean-theme-root.ocean-light .ocean-outline-button.ocean-danger-button:pressed,
+.ocean-theme-root.ocean-palette-active .ocean-outline-button.ocean-danger-button:pressed {
+    -ocean-button-color: #ff4c4c;
+    -fx-background-color: rgba(251, 221, 221, 0.50);
+}
+
+.ocean-theme-root .ocean-outline-button.ocean-danger-button-active,
+.ocean-theme-root.ocean-light .ocean-outline-button.ocean-danger-button-active,
+.ocean-theme-root.ocean-palette-active .ocean-outline-button.ocean-danger-button-active,
+.ocean-theme-root .ocean-outline-button.ocean-danger-button-active:hover,
+.ocean-theme-root.ocean-light .ocean-outline-button.ocean-danger-button-active:hover,
+.ocean-theme-root.ocean-palette-active .ocean-outline-button.ocean-danger-button-active:hover,
+.ocean-theme-root .ocean-outline-button.ocean-danger-button-active:pressed,
+.ocean-theme-root.ocean-light .ocean-outline-button.ocean-danger-button-active:pressed,
+.ocean-theme-root.ocean-palette-active .ocean-outline-button.ocean-danger-button-active:pressed {
+    -ocean-button-color: white;
+    -fx-background-color: #ce2111;
+    -fx-border-color: #ce2111;
+}
+
+.ocean-theme-root .ocean-ce-announcement {
+    -fx-background-color: -ocean-color-7;
+    -fx-border-color: transparent -fx-accent transparent transparent;
+    -fx-border-width: 0 3px 0 0;
+}
+
+.ocean-theme-root.ocean-dark .ocean-ce-announcement {
+    -fx-background-color: -ocean-color-6;
+}
+
+.ocean-theme-root .ocean-ce-announcement-error {
+    -fx-background-color: rgba(190, 58, 58, 0.15);
+    -fx-border-color: transparent transparent transparent #d45b5b;
+    -fx-border-width: 0 0 0 3px;
+}
+
+.ocean-theme-root .slider .track {
+    -fx-pref-height: 2px;
+    -fx-background-color: -ocean-color-5;
+    -fx-background-radius: 2px;
+}
+
+.ocean-theme-root .slider .thumb {
+    -fx-padding: 5px;
+    -fx-background-color: -ocean-card;
+    -fx-background-radius: 50%;
+    -fx-border-color: -fx-accent;
+    -fx-border-width: 2px;
+    -fx-border-radius: 50%;
+}
+
+.ocean-theme-root .scroll-bar:vertical {
+    -fx-pref-width: 8px;
+    -fx-min-width: 8px;
+    -fx-max-width: 8px;
+}
+
+.ocean-theme-root .scroll-bar:horizontal {
+    -fx-pref-height: 8px;
+    -fx-min-height: 8px;
+    -fx-max-height: 8px;
+}
+
+/* HMCL CE's FloatScrollBarSkin draws its rectangles six pixels outside the
+ * ScrollBar's origin. Keep the control lane transparent so the unused two
+ * pixels cannot expose Modena's white scrollbar background. The child rules
+ * also cover controls that still use the standard JavaFX ScrollBarSkin. */
+.ocean-theme-root .scroll-bar,
+.ocean-theme-root .scroll-pane .scroll-bar,
+.ocean-theme-root .list-view > .virtual-flow > .scroll-bar,
+.ocean-theme-root .table-view > .virtual-flow > .scroll-bar,
+.ocean-theme-root .tree-view > .virtual-flow > .scroll-bar {
+    -fx-skin: "dev.hmclce.oceantheme.OceanScrollBarSkin";
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+
+.ocean-theme-root .scroll-bar > .track,
+.ocean-theme-root .scroll-bar > .track-background,
+.ocean-theme-root .scroll-bar .track,
+.ocean-theme-root .scroll-bar .track-background {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-fill: transparent;
+}
+
+.ocean-theme-root .scroll-bar > .increment-button,
+.ocean-theme-root .scroll-bar > .decrement-button,
+.ocean-theme-root .scroll-bar:hover > .increment-button,
+.ocean-theme-root .scroll-bar:hover > .decrement-button {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+
+.ocean-theme-root .scroll-bar > .increment-button > .increment-arrow,
+.ocean-theme-root .scroll-bar > .decrement-button > .decrement-arrow {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.ocean-theme-root .scroll-pane > .corner,
+.ocean-theme-root .table-view > .virtual-flow > .corner,
+.ocean-theme-root .tree-view > .virtual-flow > .corner {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+}
+
+.ocean-theme-root .scroll-bar:vertical .thumb,
+.ocean-theme-root .scroll-bar:horizontal .thumb,
+.ocean-theme-root.ocean-palette-active .scroll-bar:vertical .thumb,
+.ocean-theme-root.ocean-palette-active .scroll-bar:horizontal .thumb {
+    -fx-background-color: -fx-accent;
+    -fx-background-insets: 2px;
+    -fx-background-radius: 3px;
+    -fx-opacity: 0.50;
+}
+
+.ocean-theme-root .scroll-bar:vertical .thumb:hover,
+.ocean-theme-root .scroll-bar:horizontal .thumb:hover {
+    -fx-opacity: 0.90;
+}
+
+/* PCL Nex MyMsg. The card moves and rotates as one unit; its descendants do
+ * not have independent entrance animations. */
+.ocean-theme-root .ocean-dialog-card {
+    -fx-min-width: 400px;
+    -fx-background-color: -ocean-card;
+    -fx-background-radius: 7px;
+    -fx-border-color: rgba(65, 78, 94, 0.16);
+    -fx-border-width: 1px;
+    -fx-border-radius: 7px;
+    -fx-padding: 22px 22px 23px 22px;
+    -fx-effect: dropshadow(gaussian, rgba(52, 61, 74, 0.80), 20, 0.08, 0, 2);
+    -fx-text-fill: -ocean-text;
+}
+
+.ocean-theme-root .ocean-dialog-card .jfx-layout-heading,
+.ocean-theme-root .ocean-dialog-title {
+    -fx-min-height: 38px;
+    -fx-padding: 0 7px 9px 7px;
+    -fx-alignment: center-left;
+    -fx-border-color: transparent transparent -fx-accent transparent;
+    -fx-border-width: 0 0 2px 0;
+    -fx-font-size: 23px;
+    -fx-font-weight: normal;
+    -fx-text-fill: -ocean-color-2;
+}
+
+.ocean-theme-root .ocean-dialog-card .jfx-layout-heading .label,
+.ocean-theme-root .ocean-dialog-card .jfx-layout-heading .text {
+    -fx-font-size: 23px;
+    -fx-font-weight: normal;
+    -fx-text-fill: -ocean-color-2;
+    -fx-fill: -ocean-color-2;
+}
+
+.ocean-theme-root .ocean-dialog-card .jfx-layout-body {
+    -fx-pref-width: 400px;
+    -fx-padding: 10px 7px 4px 7px;
+    -fx-font-size: 15px;
+    -fx-line-spacing: 3px;
+}
+
+.ocean-theme-root .ocean-dialog-card .jfx-layout-body .label,
+.ocean-theme-root .ocean-dialog-card .jfx-layout-body .text,
+.ocean-theme-root .ocean-dialog-card .jfx-layout-body Text,
+.ocean-theme-root .ocean-dialog-card .label {
+    -fx-text-fill: -ocean-text;
+    -fx-fill: -ocean-text;
+}
+
+.ocean-theme-root .ocean-dialog-card .jfx-layout-actions {
+    -fx-pref-width: 400px;
+    -fx-padding: 11px 7px 0 7px;
+    -fx-alignment: center-right;
+}
+
+.ocean-theme-root .ocean-dialog-card .ocean-dialog-flow-actions {
+    -fx-hgap: 12px;
+    -fx-vgap: 10px;
+}
+
+.ocean-theme-root .ocean-dialog-card .ocean-dialog-button-row {
+    -fx-spacing: 12px;
+}
+
+.ocean-theme-root .ocean-dialog-card .jfx-button {
+    -fx-min-height: 32px;
+    -fx-pref-height: 32px;
+    -fx-padding: 0 14px;
+    -fx-background-color: transparent;
+    -fx-background-radius: 3px;
+    -fx-border-color: -ocean-text;
+    -fx-border-width: 1px;
+    -fx-border-radius: 3px;
+    -fx-text-fill: -ocean-text;
+    -fx-font-size: 13px;
+    -jfx-rippler-fill: -ocean-accent-transparent-10;
+}
+
+.ocean-theme-root .ocean-dialog-card .jfx-button:hover {
+    -fx-border-color: -fx-accent;
+    -fx-text-fill: -fx-accent;
+    -fx-background-color: -ocean-accent-transparent-10;
+}
+
+/* The profile authentication choices are rows, not dialog action buttons.
+ * Keep this after the generic MyMsg button rule so the latter cannot turn
+ * the three rows into bordered 32px rectangles. */
+.ocean-theme-root .ocean-dialog-card.ocean-profile-type-dialog {
+    -fx-min-width: 400px;
+    -fx-pref-width: 400px;
+    -fx-max-width: 400px;
+    -fx-background-color: -ocean-card;
+    -fx-border-color: rgba(65, 78, 94, 0.16);
+    -fx-effect: dropshadow(gaussian, rgba(52, 61, 74, 0.80), 20, 0.08, 0, 2);
+}
+
+/* ColorBrushBackground is white in PCL Nex's light MyMsg, independently of
+ * the softly tinted launch canvas behind it. The dark variant still follows
+ * the current dynamic card color. */
+.ocean-theme-root.ocean-light .ocean-dialog-card.ocean-profile-type-dialog,
+.ocean-theme-root.ocean-light.ocean-palette-active .ocean-dialog-card.ocean-profile-type-dialog {
+    -fx-background-color: white;
+    -fx-border-color: rgba(65, 78, 94, 0.16);
+    -fx-effect: dropshadow(gaussian, rgba(52, 61, 74, 0.80), 20, 0.08, 0, 2);
+}
+
+.ocean-theme-root.ocean-dark .ocean-dialog-card.ocean-profile-type-dialog,
+.ocean-theme-root.ocean-dark.ocean-palette-active .ocean-dialog-card.ocean-profile-type-dialog {
+    -fx-background-color: -ocean-card;
+    -fx-border-color: rgba(255, 255, 255, 0.13);
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.86), 20, 0.08, 0, 2);
+}
+
+.ocean-theme-root .ocean-dialog-card.ocean-profile-type-dialog .ocean-profile-type-option {
+    -fx-min-height: 42px;
+    -fx-pref-height: 42px;
+    -fx-max-height: 42px;
+    -fx-padding: 0 15px;
+    -fx-background-color: transparent;
+    -fx-background-radius: 3px;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-border-radius: 0;
+    -fx-alignment: center-left;
+}
+
+.ocean-theme-root .ocean-dialog-card.ocean-profile-type-dialog .ocean-profile-type-option:hover,
+.ocean-theme-root .ocean-dialog-card.ocean-profile-type-dialog .ocean-profile-type-option-selected {
+    -fx-background-color: -ocean-accent-transparent-10;
+    -fx-border-color: transparent;
+}
+
+.ocean-theme-root .ocean-dialog-card.ocean-profile-type-dialog .ocean-profile-type-option-title,
+.ocean-theme-root .ocean-dialog-card.ocean-profile-type-dialog .ocean-profile-type-option-title .text {
+    -fx-font-size: 15px;
+    -fx-font-weight: normal;
+    -fx-text-fill: -ocean-text;
+    -fx-fill: -ocean-text;
+}
+
+.ocean-theme-root .ocean-dialog-card.ocean-profile-type-dialog .jfx-layout-actions .jfx-button {
+    -fx-padding: 0 12px;
+}
+
+/* Use one dynamic role for every rendered part of each action. JFoenix creates
+ * a Text child in its skin, so styling only the button leaves stale white text. */
+.ocean-theme-root .ocean-dialog-card.ocean-profile-type-dialog .ocean-dialog-primary,
+.ocean-theme-root .ocean-dialog-card.ocean-profile-type-dialog .ocean-dialog-secondary {
+    -ocean-profile-action-color: -ocean-text;
+    -fx-background-color: transparent;
+    -fx-border-color: -ocean-profile-action-color;
+    -fx-text-fill: -ocean-profile-action-color;
+    -fx-fill: -ocean-profile-action-color;
+}
+
+.ocean-theme-root .ocean-dialog-card.ocean-profile-type-dialog .ocean-dialog-primary .text,
+.ocean-theme-root .ocean-dialog-card.ocean-profile-type-dialog .ocean-dialog-primary .label,
+.ocean-theme-root .ocean-dialog-card.ocean-profile-type-dialog .ocean-dialog-primary .svg,
+.ocean-theme-root .ocean-dialog-card.ocean-profile-type-dialog .ocean-dialog-secondary .text,
+.ocean-theme-root .ocean-dialog-card.ocean-profile-type-dialog .ocean-dialog-secondary .label,
+.ocean-theme-root .ocean-dialog-card.ocean-profile-type-dialog .ocean-dialog-secondary .svg {
+    -fx-text-fill: -ocean-profile-action-color;
+    -fx-fill: -ocean-profile-action-color;
+}
+
+.ocean-theme-root .ocean-dialog-card.ocean-profile-type-dialog .ocean-dialog-primary:disabled {
+    -ocean-profile-action-color: -ocean-text-transparent-38;
+    -fx-background-color: transparent;
+    -fx-border-color: -ocean-profile-action-color;
+    -fx-text-fill: -ocean-profile-action-color;
+    -fx-fill: -ocean-profile-action-color;
+    -fx-opacity: 1;
+}
+
+.ocean-theme-root .ocean-dialog-card.ocean-profile-type-dialog .ocean-dialog-primary:disabled .text,
+.ocean-theme-root .ocean-dialog-card.ocean-profile-type-dialog .ocean-dialog-primary:disabled .label,
+.ocean-theme-root .ocean-dialog-card.ocean-profile-type-dialog .ocean-dialog-primary:disabled .svg {
+    -fx-text-fill: -ocean-profile-action-color;
+    -fx-fill: -ocean-profile-action-color;
+}
+
+.ocean-theme-root .ocean-message-dialog {
+    -fx-spacing: 0;
+}
+
+/* PCL Nex warning MyMsg: only the title rule and primary action use the fixed
+ * red role. Body copy and cancel remain neutral and readable. */
+.ocean-theme-root .ocean-dialog-card.ocean-warning-dialog .jfx-layout-heading,
+.ocean-theme-root .ocean-dialog-card.ocean-error-dialog .jfx-layout-heading {
+    -fx-border-color: transparent transparent #ff4c4c transparent;
+    -fx-text-fill: #ff4c4c;
+}
+
+.ocean-theme-root .ocean-dialog-card.ocean-warning-dialog .jfx-layout-heading .label,
+.ocean-theme-root .ocean-dialog-card.ocean-warning-dialog .jfx-layout-heading .text,
+.ocean-theme-root .ocean-dialog-card.ocean-error-dialog .jfx-layout-heading .label,
+.ocean-theme-root .ocean-dialog-card.ocean-error-dialog .jfx-layout-heading .text {
+    -fx-text-fill: #ff4c4c;
+    -fx-fill: #ff4c4c;
+}
+
+.ocean-theme-root .ocean-dialog-card.ocean-warning-dialog .jfx-button.dialog-accept,
+.ocean-theme-root .ocean-dialog-card.ocean-error-dialog .jfx-button.dialog-accept {
+    -ocean-warning-action-color: #ce2111;
+    -fx-background-color: transparent;
+    -fx-border-color: -ocean-warning-action-color;
+    -fx-text-fill: -ocean-warning-action-color;
+    -fx-fill: -ocean-warning-action-color;
+    -jfx-rippler-fill: rgba(255, 76, 76, 0.32);
+}
+
+.ocean-theme-root .ocean-dialog-card.ocean-warning-dialog .jfx-button.dialog-accept .text,
+.ocean-theme-root .ocean-dialog-card.ocean-warning-dialog .jfx-button.dialog-accept .label,
+.ocean-theme-root .ocean-dialog-card.ocean-warning-dialog .jfx-button.dialog-accept .svg,
+.ocean-theme-root .ocean-dialog-card.ocean-error-dialog .jfx-button.dialog-accept .text,
+.ocean-theme-root .ocean-dialog-card.ocean-error-dialog .jfx-button.dialog-accept .label,
+.ocean-theme-root .ocean-dialog-card.ocean-error-dialog .jfx-button.dialog-accept .svg {
+    -fx-text-fill: -ocean-warning-action-color;
+    -fx-fill: -ocean-warning-action-color;
+}
+
+.ocean-theme-root .ocean-dialog-card.ocean-warning-dialog .jfx-button.dialog-accept:hover,
+.ocean-theme-root .ocean-dialog-card.ocean-warning-dialog .jfx-button.dialog-accept:pressed,
+.ocean-theme-root .ocean-dialog-card.ocean-error-dialog .jfx-button.dialog-accept:hover,
+.ocean-theme-root .ocean-dialog-card.ocean-error-dialog .jfx-button.dialog-accept:pressed {
+    -ocean-warning-action-color: #ff4c4c;
+    -fx-background-color: rgba(251, 221, 221, 0.50);
+    -fx-border-color: -ocean-warning-action-color;
+    -fx-text-fill: -ocean-warning-action-color;
+}
+
+.ocean-theme-root .ocean-task-dialog {
+    -fx-pref-width: 500px;
+    -fx-pref-height: 300px;
+}
+
+.ocean-theme-root .ocean-task-dialog-center {
+    -fx-padding: 0;
+    -fx-spacing: 10px;
+}
+
+.ocean-theme-root .ocean-task-dialog-actions {
+    -fx-padding: 11px 7px 0 7px;
+}
+
+.ocean-theme-root.ocean-dark .ocean-dialog-card {
+    -fx-border-color: rgba(255, 255, 255, 0.13);
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.86), 20, 0.08, 0, 2);
+}
+
+.ocean-theme-root .ocean-loading-host {
+    -fx-background-color: transparent;
+    -fx-padding: 24px;
+}
+
+.ocean-theme-root .ocean-loading-card {
+    -fx-min-width: 210px;
+    -fx-background-color: -ocean-card;
+    -fx-background-radius: 6px;
+    -fx-border-color: rgba(65, 78, 94, 0.14);
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-effect: dropshadow(gaussian, rgba(41, 55, 72, 0.20), 12, 0.08, 0, 3);
+}
+
+.ocean-theme-root .ocean-loading-text {
+    -fx-font-size: 16px;
+    -fx-text-fill: -fx-accent;
+}
+
+/* Launch page fidelity pass. PCL Nex leaves the right side intentionally quiet,
+ * but its theme canvas is made from several very soft diagonal color planes
+ * rather than one flat fill. All planes consume looked-up palette roles so an
+ * existing launch page changes with the selected theme without being rebuilt. */
+.ocean-theme-root .ocean-launch-left,
+.ocean-theme-root.ocean-palette-active .ocean-launch-left {
+    -fx-background-color: -ocean-sidebar;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.08), 4, 0, 2, 0);
+}
+
+.ocean-theme-root .ocean-launch-login {
+    -fx-padding: 0;
+}
+
+.ocean-theme-root .ocean-profile-detail {
+    -fx-padding: 0 6px 0 6px;
+}
+
+.ocean-theme-root .ocean-launch-actions {
+    -fx-spacing: 10px;
+}
+
+/* The flowing palette owns the sidebar surface directly. Its ScrollPane
+ * layers must remain transparent or they hide every animated frame behind the
+ * stable looked-up color that was applied when the page was constructed. */
+.ocean-theme-root.ocean-palette-12 .ocean-sidebar .scroll-pane,
+.ocean-theme-root.ocean-palette-12 .ocean-sidebar .viewport,
+.ocean-theme-root.ocean-palette-12 .ocean-sidebar .advanced-list-box-content,
+.ocean-theme-root.ocean-palette-12 .ocean-shell-sidebar-scroll,
+.ocean-theme-root.ocean-palette-12 .ocean-shell-sidebar-scroll > .viewport,
+.ocean-theme-root.ocean-palette-12 .ocean-shell-sidebar-scroll > .corner {
+    -fx-background-color: transparent;
+}
+
+.ocean-theme-root .ocean-launch-secondary-actions {
+    -fx-spacing: 10px;
+    -fx-alignment: center;
+}
+
+.ocean-theme-root .ocean-launch-secondary-button {
+    -fx-min-height: 35px;
+    -fx-pref-height: 35px;
+    -fx-max-height: 35px;
+    -fx-padding: 0 8px;
+}
+
+.ocean-theme-root .ocean-launch-main-button,
+.ocean-theme-root.ocean-light .ocean-launch-main-button,
+.ocean-theme-root.ocean-palette-active .ocean-launch-main-button {
+    -ocean-launch-primary-color: -fx-accent;
+    -fx-min-height: 54px;
+    -fx-pref-height: 54px;
+    -fx-max-height: 54px;
+    -fx-background-color: -ocean-card-transparent-50;
+    -fx-background-radius: 3px;
+    -fx-border-color: -ocean-launch-primary-color;
+    -fx-border-width: 1px;
+    -fx-border-radius: 3px;
+    -fx-text-fill: -ocean-launch-primary-color;
+    -jfx-rippler-fill: -ocean-accent-transparent-10;
+}
+
+.ocean-theme-root .ocean-launch-main-button .label,
+.ocean-theme-root .ocean-launch-main-button .text {
+    -fx-text-fill: -ocean-launch-primary-color;
+    -fx-fill: -ocean-launch-primary-color;
+}
+
+.ocean-theme-root .ocean-launch-main-button:hover,
+.ocean-theme-root.ocean-light .ocean-launch-main-button:hover,
+.ocean-theme-root.ocean-palette-active .ocean-launch-main-button:hover,
+.ocean-theme-root .ocean-launch-main-button:pressed,
+.ocean-theme-root.ocean-palette-active .ocean-launch-main-button:pressed {
+    -fx-background-color: -ocean-accent-transparent-10;
+}
+
+.ocean-theme-root .ocean-launch-main-button .ocean-launch-button-subtitle,
+.ocean-theme-root .ocean-launch-main-button .ocean-launch-button-subtitle .text {
+    -fx-text-fill: -ocean-text-transparent-38;
+    -fx-fill: -ocean-text-transparent-38;
+}
+
+.ocean-theme-root .ocean-launch-canvas,
+.ocean-theme-root.ocean-light .ocean-launch-canvas,
+.ocean-theme-root.ocean-palette-active .ocean-launch-canvas {
+    -fx-background-color: linear-gradient(to bottom right,
+        -ocean-bg-start 0%,
+        -ocean-bg-end 100%);
+}
+
+.ocean-theme-root .ocean-launch-canvas-wash {
+    -fx-background-color: linear-gradient(to bottom right,
+        -ocean-card-transparent-50 0%,
+        -ocean-color-8-transparent-20 38%,
+        -ocean-accent-transparent-04 100%);
+}
+
+.ocean-theme-root .ocean-launch-facet {
+    -fx-background-radius: 16px;
+}
+
+.ocean-theme-root .ocean-launch-facet-upper {
+    -fx-background-color: linear-gradient(to bottom right,
+        -ocean-color-8-transparent-47,
+        -ocean-color-8-transparent-01 72%);
+    -fx-opacity: 0.72;
+}
+
+.ocean-theme-root .ocean-launch-facet-lower {
+    -fx-background-color: linear-gradient(to bottom right,
+        -ocean-accent-transparent-04,
+        -ocean-color-8-transparent-20 72%,
+        -ocean-color-8-transparent-01);
+    -fx-opacity: 0.62;
+}
+
+.ocean-theme-root .ocean-launch-glow,
+.ocean-theme-root.ocean-light .ocean-launch-glow,
+.ocean-theme-root.ocean-palette-active .ocean-launch-glow {
+    -fx-background-color: radial-gradient(center 50% 50%, radius 50%,
+        -ocean-accent-transparent-10,
+        -ocean-accent-transparent-04 48%,
+        transparent 76%);
+    -fx-opacity: 0.44;
+}
+
+.ocean-theme-root.ocean-dark .ocean-launch-canvas-wash {
+    -fx-background-color: linear-gradient(to bottom right,
+        -ocean-card-transparent-50 0%,
+        transparent 55%,
+        -ocean-accent-transparent-04 100%);
+    -fx-opacity: 0.52;
+}
+
+.ocean-theme-root.ocean-dark .ocean-launch-facet-upper {
+    -fx-background-color: linear-gradient(to bottom right,
+        -ocean-color-7-transparent-80,
+        transparent 74%);
+    -fx-opacity: 0.18;
+}
+
+.ocean-theme-root.ocean-dark .ocean-launch-facet-lower {
+    -fx-background-color: linear-gradient(to bottom right,
+        -ocean-accent-transparent-10,
+        transparent 78%);
+    -fx-opacity: 0.22;
+}
+
+/*
+ * Ocean Theme MyButton ColorType=Red (千万别点): resting ColorBrushRedDark #ce2111,
+ * hover ColorBrushRedLight #ff4c4c over ColorBrushRedBack #80fbdddd.
+ * Selectors repeat the light/palette prefixes so they outrank the accent
+ * recolor rules above, which target every .ocean-outline-button.
+ */
+.ocean-outline-button.ocean-danger-button,
+.ocean-theme-root.ocean-light .ocean-outline-button.ocean-danger-button,
+.ocean-theme-root.ocean-palette-active .ocean-outline-button.ocean-danger-button {
+    -fx-border-color: #ce2111;
+    -fx-text-fill: #ce2111;
+    -jfx-rippler-fill: rgba(255, 76, 76, 0.40);
+}
+
+.ocean-outline-button.ocean-danger-button .text,
+.ocean-outline-button.ocean-danger-button .label,
+.ocean-theme-root.ocean-palette-active .ocean-outline-button.ocean-danger-button .text,
+.ocean-theme-root.ocean-palette-active .ocean-outline-button.ocean-danger-button .label {
+    -fx-text-fill: #ce2111;
+    -fx-fill: #ce2111;
+}
+
+.ocean-outline-button.ocean-danger-button:hover,
+.ocean-theme-root.ocean-light .ocean-outline-button.ocean-danger-button:hover,
+.ocean-theme-root.ocean-palette-active .ocean-outline-button.ocean-danger-button:hover {
+    -fx-background-color: rgba(251, 221, 221, 0.50);
+    -fx-border-color: #ff4c4c;
+    -fx-text-fill: #ff4c4c;
+}
+
+.ocean-outline-button.ocean-danger-button:hover .text,
+.ocean-outline-button.ocean-danger-button:hover .label,
+.ocean-theme-root.ocean-palette-active .ocean-outline-button.ocean-danger-button:hover .text,
+.ocean-theme-root.ocean-palette-active .ocean-outline-button.ocean-danger-button:hover .label {
+    -fx-text-fill: #ff4c4c;
+    -fx-fill: #ff4c4c;
+}
+
+/*
+ * MyHint Theme=Blue: 3 px leading stripe, hue-90% light fill, dark-blue text,
+ * 12/9 text padding, optional 20 px dismiss button (PageLoginProfile hint).
+ */
+.ocean-profile-hint-banner {
+    -fx-background-color: rgba(47, 134, 223, 0.10);
+    -fx-background-radius: 2px;
+    -fx-border-color: transparent transparent transparent #2f86df;
+    -fx-border-width: 0 0 0 3px;
+    -fx-padding: 0 8px 0 0;
+}
+
+.ocean-profile-hint-banner .ocean-profile-hint {
+    -fx-text-fill: #1665c0;
+    -fx-padding: 9px 4px 9px 12px;
+    -fx-font-size: 12px;
+}
+
+.ocean-profile-hint-close {
+    -fx-background-color: transparent;
+    -fx-min-width: 20px;
+    -fx-min-height: 20px;
+    -fx-max-width: 20px;
+    -fx-max-height: 20px;
+    -fx-padding: 0;
+    -fx-background-radius: 10px;
+    -jfx-rippler-fill: rgba(47, 134, 223, 0.4);
+}
+
+.ocean-profile-hint-close .svg {
+    -fx-fill: #1665c0;
+}
+
+.ocean-profile-hint-close:hover {
+    -fx-background-color: rgba(47, 134, 223, 0.16);
+}
+
+/* JFXSnackbar toast notification styling */
+.ocean-theme-root .jfx-snackbar-content {
+    -fx-background-color: #292d34;
+    -fx-background-radius: 5px;
+    -fx-padding: 4px 8px;
+    -fx-spacing: 0;
+    -fx-border-color: #3d566e;
+    -fx-border-width: 1px;
+    -fx-border-radius: 5px;
+}
+
+/* Ocean owns this compact appearance switch independently from HMCL CE's host theme. */
+.ocean-theme-root .ocean-brightness-row {
+    -fx-min-height: 34px;
+    -fx-pref-height: 34px;
+}
+
+.ocean-theme-root .ocean-brightness-label {
+    -fx-min-width: 52px;
+    -fx-text-fill: -ocean-text;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.ocean-theme-root .ocean-brightness-selector {
+    -fx-padding: 2px;
+    -fx-background-color: -ocean-color-7;
+    -fx-background-radius: 5px;
+}
+
+.ocean-theme-root .ocean-brightness-option {
+    -fx-min-width: 76px;
+    -fx-pref-width: 76px;
+    -fx-min-height: 30px;
+    -fx-pref-height: 30px;
+    -fx-padding: 0 14px;
+    -fx-background-color: transparent;
+    -fx-background-radius: 4px;
+    -fx-text-fill: -ocean-text;
+    -fx-font-size: 13px;
+    -fx-cursor: hand;
+}
+
+.ocean-theme-root .ocean-brightness-option:hover {
+    -fx-background-color: -ocean-accent-transparent-10;
+}
+
+.ocean-theme-root .ocean-brightness-option:selected,
+.ocean-theme-root .ocean-brightness-option:selected:hover {
+    -fx-background-color: -fx-accent;
+    -fx-text-fill: white;
+}
+
+/* JFXSnackbarLayout puts the message in an unclassed StackPane with a
+ * programmatic 20px inset; the type selector reaches that direct child. */
+.ocean-theme-root .jfx-snackbar-content .jfx-snackbar-layout > StackPane {
+    -fx-padding: 4px 8px;
+}
+
+.ocean-theme-root .jfx-snackbar-content .label,
+.ocean-theme-root .jfx-snackbar-content .text {
+    -fx-text-fill: #c5d8eb;
+    -fx-fill: #c5d8eb;
+    -fx-font-size: 13px;
+}
+
+.ocean-theme-root.ocean-light .jfx-snackbar-content {
+    -fx-background-color: #e2e8f0;
+    -fx-border-color: #b8c5d6;
+}
+
+.ocean-theme-root.ocean-light .jfx-snackbar-content .label,
+.ocean-theme-root.ocean-light .jfx-snackbar-content .text {
+    -fx-text-fill: #2d3e50;
+    -fx-fill: #2d3e50;
+}
+
+.ocean-theme-root.ocean-palette-active .jfx-snackbar-content {
+    -fx-background-color: derive(-ocean-card, -4%);
+    -fx-border-color: derive(-fx-accent, 50%);
+}
+
+.ocean-theme-root.ocean-palette-active .jfx-snackbar-content .label,
+.ocean-theme-root.ocean-palette-active .jfx-snackbar-content .text {
+    -fx-text-fill: -ocean-text;
+    -fx-fill: -ocean-text;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-profile-hint-banner {
+    -fx-border-color: transparent transparent transparent -fx-accent;
+    -fx-background-color: derive(-fx-accent, 92%);
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-profile-hint-banner .ocean-profile-hint,
+.ocean-theme-root.ocean-palette-active .ocean-profile-hint-close .svg {
+    -fx-text-fill: derive(-fx-accent, -18%);
+    -fx-fill: derive(-fx-accent, -18%);
+}
+
+/* Keep the two compact offline-profile commands readable after the later
+ * shared outline-button rules apply their standard horizontal padding. */
+.ocean-theme-root .ocean-offline-profile-form .ocean-outline-button {
+    -fx-min-width: 68px;
+    -fx-pref-width: 68px;
+    -fx-max-width: 68px;
+    -fx-min-height: 35px;
+    -fx-pref-height: 35px;
+    -fx-max-height: 35px;
+    -fx-padding: 0 8px;
+}
+
+/*
+ * Settings pages use a dense, flat configuration surface.  Keeping the
+ * section header inside its card makes long pages scannable without relying
+ * on the generic content-card shadow used by resource lists.
+ */
+.ocean-theme-root .ocean-settings-scroll-body {
+    -fx-padding: 18px 25px 12px 25px;
+    -fx-spacing: 11px;
+}
+
+.ocean-theme-root .ocean-settings-card,
+.ocean-theme-root.ocean-light .ocean-settings-card,
+.ocean-theme-root.ocean-palette-active .ocean-settings-card {
+    -fx-background-color: -ocean-card;
+    -fx-background-radius: 4px;
+    -fx-border-color: derive(-ocean-text, 84%);
+    -fx-border-width: 1px;
+    -fx-border-radius: 4px;
+    -fx-effect: null;
+}
+
+.ocean-theme-root .ocean-settings-card-title,
+.ocean-theme-root.ocean-light .ocean-settings-card-title,
+.ocean-theme-root.ocean-palette-active .ocean-settings-card-title {
+    -fx-min-height: 36px;
+    -fx-padding: 0 14px;
+    -fx-text-fill: -ocean-text;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-border-color: transparent transparent derive(-ocean-text, 88%) transparent;
+}
+
+.ocean-theme-root .ocean-settings-card-content {
+    -fx-padding: 17px 18px 18px 18px;
+}
+
+.ocean-theme-root .ocean-settings-card .ocean-shell-form {
+    -fx-hgap: 16px;
+    -fx-vgap: 8px;
+}
+
+.ocean-theme-root .ocean-settings-card .ocean-shell-form > .label {
+    -fx-min-height: 29px;
+    -fx-font-size: 13px;
+    -fx-text-fill: -ocean-text;
+}
+
+.ocean-theme-root .ocean-settings-card .ocean-shell-field,
+.ocean-theme-root .ocean-settings-card .ocean-shell-combo {
+    -fx-min-height: 30px;
+    -fx-pref-height: 30px;
+    -fx-background-radius: 2px;
+    -fx-border-radius: 2px;
+}
+
+.ocean-theme-root .ocean-settings-card .ocean-shell-check {
+    -fx-min-height: 24px;
+    -fx-font-size: 13px;
+}
+
+.ocean-theme-root .ocean-settings-card .ocean-outline-button {
+    -fx-min-height: 30px;
+    -fx-pref-height: 30px;
+    -fx-padding: 0 11px;
+    -fx-background-radius: 2px;
+    -fx-border-radius: 2px;
+    -fx-font-size: 13px;
+}
+
+.ocean-theme-root .ocean-launch-options-form {
+    -fx-hgap: 25px;
+    -fx-vgap: 9px;
+}
+
+.ocean-theme-root .ocean-memory-choice-grid .radio-button {
+    -fx-min-height: 28px;
+    -fx-font-size: 13px;
+    -fx-text-fill: -ocean-text;
+}
+
+.ocean-theme-root .ocean-launch-memory-slider {
+    -fx-padding: 0 0 0 0;
+}
+
+.ocean-theme-root .ocean-memory-display {
+    -fx-padding: 6px 2px 0 2px;
+}
+
+.ocean-theme-root .ocean-memory-caption {
+    -fx-font-size: 11px;
+    -fx-text-fill: -ocean-text-transparent-62;
+}
+
+.ocean-theme-root .ocean-memory-value {
+    -fx-font-size: 16px;
+    -fx-text-fill: -ocean-text;
+}
+
+.ocean-theme-root .ocean-memory-bar {
+    -fx-min-height: 4px;
+    -fx-pref-height: 4px;
+    -fx-max-height: 4px;
+}
+
+.ocean-theme-root .ocean-memory-used,
+.ocean-theme-root .ocean-memory-game,
+.ocean-theme-root .ocean-memory-free {
+    -fx-min-height: 4px;
+    -fx-pref-height: 4px;
+    -fx-max-height: 4px;
+}
+
+.ocean-theme-root .ocean-memory-used {
+    -fx-background-color: linear-gradient(to right, derive(-fx-accent, -10%), -fx-accent);
+}
+
+.ocean-theme-root .ocean-memory-game {
+    -fx-background-color: derive(-fx-accent, 38%);
+}
+
+.ocean-theme-root .ocean-memory-free {
+    -fx-background-color: derive(-ocean-text, 82%);
+}
+
+.ocean-theme-root.ocean-light .ocean-settings-card,
+.ocean-theme-root.ocean-light.ocean-palette-active .ocean-settings-card {
+    -fx-background-color: #fbfcfd;
+    -fx-border-color: #dde3e8;
+}
+
+/* Legacy Java plugin API. These controls inherit the live Ocean palette so
+ * existing registered pages switch brightness together with the main shell. */
+.ocean-theme-root .ocean-api-page {
+    -fx-background-color: -ocean-bg-end;
+}
+
+.ocean-theme-root .ocean-api-card {
+    -fx-background-color: -ocean-card;
+    -fx-background-radius: 5px;
+    -fx-border-color: -ocean-color-6;
+    -fx-border-width: 1px;
+    -fx-border-radius: 5px;
+    -fx-effect: dropshadow(gaussian, -ocean-accent-transparent-10, 6, 0.08, 0, 1);
+}
+
+.ocean-theme-root .ocean-api-card-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -ocean-text;
+}
+
+.ocean-theme-root .ocean-api-button {
+    -fx-font-size: 13px;
+    -fx-background-radius: 4px;
+    -fx-cursor: hand;
+}
+
+.ocean-theme-root .ocean-api-primary-button {
+    -fx-background-color: -fx-accent;
+    -fx-text-fill: white;
+    -jfx-rippler-fill: -ocean-accent-light;
+}
+
+.ocean-theme-root .ocean-api-primary-button:hover {
+    -fx-background-color: -ocean-accent-dark;
+}
+
+.ocean-theme-root .ocean-api-secondary-button {
+    -fx-background-color: -ocean-color-7;
+    -fx-border-color: -ocean-color-5;
+    -fx-border-width: 1px;
+    -fx-border-radius: 4px;
+    -fx-text-fill: -ocean-text;
+    -jfx-rippler-fill: -ocean-accent-transparent-10;
+}
+
+.ocean-theme-root .ocean-api-secondary-button:hover {
+    -fx-background-color: -ocean-color-6;
+    -fx-border-color: -fx-accent;
+}
+
+.ocean-theme-root .ocean-api-field {
+    -fx-font-size: 13px;
+    -fx-text-fill: -ocean-text;
+    -fx-prompt-text-fill: -ocean-text-transparent-38;
+}
+
+.ocean-theme-root .ocean-api-message {
+    -fx-background-color: -ocean-color-7;
+    -fx-background-radius: 4px;
+    -fx-border-color: -ocean-color-5;
+    -fx-border-width: 1px;
+    -fx-border-radius: 4px;
+}
+
+.ocean-theme-root .ocean-api-message-text {
+    -fx-font-size: 12px;
+    -fx-text-fill: -ocean-text;
+}
+
+.ocean-theme-root .ocean-api-warning {
+    -fx-border-color: #d6a62f;
+}
+
+.ocean-theme-root .ocean-api-info {
+    -fx-border-color: -fx-accent;
+}
+
+.ocean-theme-root .ocean-api-success {
+    -fx-border-color: #3e9b62;
+}
+
+/* Popup controls have their own PopupWindow scene, but JavaFX keeps the
+ * anchor control as their styleable parent. These selectors prevent HMCL CE's
+ * host palette from leaking into Ocean dropdowns and menus. */
+.ocean-theme-root.ocean-palette-active .combo-box-popup .list-view,
+.ocean-theme-root.ocean-palette-active .combo-box-popup .list-view > .virtual-flow,
+.ocean-theme-root.ocean-palette-active .combo-box-popup .list-view > .virtual-flow > .clipped-container,
+.ocean-theme-root.ocean-palette-active .combo-box-popup .list-view > .virtual-flow > .clipped-container > .sheet {
+    -fx-background-color: -ocean-card;
+}
+
+.ocean-theme-root.ocean-palette-active .combo-box-popup .list-cell {
+    -fx-background-color: -ocean-card;
+    -fx-text-fill: -ocean-text;
+}
+
+.ocean-theme-root.ocean-palette-active .combo-box-popup .list-cell:filled:hover,
+.ocean-theme-root.ocean-palette-active .combo-box-popup .list-cell:filled:selected {
+    -fx-background-color: -ocean-color-7;
+    -fx-text-fill: -ocean-text;
+}
+
+.ocean-theme-root.ocean-dark.ocean-palette-active .combo-box-popup .list-cell:filled:hover,
+.ocean-theme-root.ocean-dark.ocean-palette-active .combo-box-popup .list-cell:filled:selected {
+    -fx-background-color: -ocean-color-5;
+}
+
+.ocean-theme-root.ocean-palette-active .combo-box-popup .scroll-bar .thumb {
+    -fx-background-color: -ocean-color-4;
+}
+
+.ocean-theme-root.ocean-palette-active .ocean-shell-combo .arrow {
+    -fx-background-color: -ocean-text;
+}
+
+.ocean-theme-root.ocean-palette-active .context-menu {
+    -fx-background-color: -ocean-card;
+    -fx-background-radius: 4px;
+    -fx-border-color: -ocean-color-5;
+    -fx-border-radius: 4px;
+}
+
+.ocean-theme-root.ocean-palette-active .context-menu .menu-item .label {
+    -fx-text-fill: -ocean-text;
+}
+
+.ocean-theme-root.ocean-palette-active .context-menu .menu-item:focused {
+    -fx-background-color: -ocean-color-7;
+}
+
+.ocean-theme-root.ocean-dark.ocean-palette-active .context-menu .menu-item:focused {
+    -fx-background-color: -ocean-color-5;
+}
+
+.ocean-theme-root.ocean-palette-active .context-menu .menu-item:disabled .label {
+    -fx-opacity: 0.45;
+}
+
+.ocean-theme-root.ocean-palette-active .tooltip {
+    -fx-background-color: -ocean-text;
+    -fx-text-fill: -ocean-card;
+}
+
+.ocean-theme-root.ocean-palette-active .tooltip .text {
+    -fx-fill: -ocean-card;
+}
+
+/* PCL Nex-style plugin management: one installed list with compact command
+ * columns rather than a separate card for every plugin. */
+.ocean-theme-root .ocean-plugin-list {
+    -fx-spacing: 0;
+    -fx-padding: 0 10px;
+}
+
+.ocean-theme-root .ocean-plugin-management-body {
+    -fx-padding: 26px 24px 15px 24px;
+}
+
+.ocean-theme-root .ocean-plugin-row {
+    -fx-padding: 0 0 8px 0;
+    -fx-hgap: 12px;
+}
+
+.ocean-theme-root .ocean-plugin-list > .ocean-plugin-row {
+    -fx-padding: 8px 0;
+}
+
+.ocean-theme-root .ocean-plugin-row-icon {
+    -fx-background-color: rgba(47, 134, 223, 0.10);
+    -fx-background-radius: 4px;
+    -fx-border-color: rgba(47, 134, 223, 0.26);
+    -fx-border-radius: 4px;
+}
+
+.ocean-theme-root .ocean-plugin-row-icon .svg {
+    -fx-fill: -fx-accent;
+}
+
+.ocean-theme-root .ocean-plugin-row-icon.ocean-plugin-row-image {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.ocean-theme-root .ocean-plugin-row-title {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -ocean-text;
+}
+
+.ocean-theme-root .ocean-plugin-row-meta {
+    -fx-font-size: 11px;
+    -fx-text-fill: -ocean-text-transparent-62;
+    -fx-text-overrun: ellipsis;
+}
+
+.ocean-theme-root .ocean-plugin-row-actions {
+    -fx-padding: 0;
+}
+
+.ocean-theme-root .ocean-plugin-action-button,
+.ocean-theme-root.ocean-light .ocean-plugin-action-button,
+.ocean-theme-root.ocean-palette-active .ocean-plugin-action-button {
+    -ocean-plugin-action-color: -ocean-text;
+    -fx-min-height: 30px;
+    -fx-pref-height: 30px;
+    -fx-min-width: 48px;
+    -fx-pref-width: 48px;
+    -fx-padding: 0;
+    -fx-font-size: 12px;
+    -fx-background-color: -ocean-card-transparent-50;
+    -fx-background-radius: 3px;
+    -fx-border-color: #617181;
+    -fx-border-width: 1px;
+    -fx-border-radius: 3px;
+    -fx-border-insets: 0;
+    -fx-text-fill: -ocean-plugin-action-color;
+    -jfx-rippler-fill: rgba(47, 134, 223, 0.35);
+}
+
+.ocean-theme-root .ocean-plugin-action-button .text,
+.ocean-theme-root .ocean-plugin-action-button .label,
+.ocean-theme-root.ocean-light .ocean-plugin-action-button .text,
+.ocean-theme-root.ocean-light .ocean-plugin-action-button .label,
+.ocean-theme-root.ocean-palette-active .ocean-plugin-action-button .text,
+.ocean-theme-root.ocean-palette-active .ocean-plugin-action-button .label {
+    -fx-text-fill: -ocean-plugin-action-color;
+    -fx-fill: -ocean-plugin-action-color;
+}
+
+.ocean-theme-root .ocean-plugin-action-button:hover,
+.ocean-theme-root.ocean-light .ocean-plugin-action-button:hover,
+.ocean-theme-root.ocean-palette-active .ocean-plugin-action-button:hover {
+    -ocean-plugin-action-color: -fx-accent;
+    -fx-background-color: rgba(47, 134, 223, 0.08);
+    -fx-border-color: -fx-accent;
+}
+
+.ocean-theme-root .ocean-plugin-action-button:disabled,
+.ocean-theme-root.ocean-light .ocean-plugin-action-button:disabled,
+.ocean-theme-root.ocean-palette-active .ocean-plugin-action-button:disabled {
+    -ocean-plugin-action-color: -ocean-text-transparent-38;
+    -fx-border-color: derive(-ocean-text, 58%);
+    -fx-opacity: 1;
+}
+
+.ocean-theme-root .ocean-plugin-remove-button,
+.ocean-theme-root.ocean-light .ocean-plugin-remove-button,
+.ocean-theme-root.ocean-palette-active .ocean-plugin-remove-button {
+    -ocean-plugin-action-color: #ce2111;
+    -fx-border-color: #d75a5a;
+}
+
+.ocean-theme-root .ocean-plugin-remove-button:hover,
+.ocean-theme-root.ocean-light .ocean-plugin-remove-button:hover,
+.ocean-theme-root.ocean-palette-active .ocean-plugin-remove-button:hover {
+    -ocean-plugin-action-color: #ff4c4c;
+    -fx-background-color: rgba(200, 74, 74, 0.10);
+}
+
+.ocean-theme-root .ocean-plugin-section-hint {
+    -fx-font-size: 13px;
+    -fx-text-fill: -ocean-text-transparent-78;
+}
+
+.ocean-theme-root .ocean-plugin-section-row {
+    -fx-padding: 0 10px;
+}
+
+.ocean-theme-root .ocean-plugin-section-button {
+    -fx-min-height: 30px;
+    -fx-pref-height: 30px;
+    -fx-background-radius: 3px;
+    -fx-border-radius: 3px;
+}

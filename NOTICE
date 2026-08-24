@@ -1,0 +1,10 @@
+# Third-Party Attribution
+
+Ocean Theme for HMCL CE references the source code and visual design of the following upstream projects:
+
+- Plain Craft Launcher (PCL): https://github.com/Meloong-Git/PCL
+- PCL2-Nex: https://github.com/PCL-Nex-Developer/PCL2-Nex
+
+PCL and PCL2-Nex remain the property of their respective rights holders and contributors. This project is an independent HMCL CE plugin, is not an official PCL or PCL2-Nex distribution, and does not imply endorsement or affiliation.
+
+The MIT license applies only to copyrightable material for which the Ocean Theme contributors can grant that license. This notice does not grant rights in third-party material or replace any applicable upstream terms.

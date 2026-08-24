@@ -1,0 +1,32 @@
+{
+  "required": true,
+  "minVersion": "0.8.7",
+  "package": "dev.hmclce.oceantheme.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "AnimationUtilsMixin",
+    "AbstractInstallersPageAccessor",
+    "AbstractInstallersPageMixin",
+    "DialogUtilsMixin",
+    "DecoratorAnimatedPageSkinMixin",
+    "DecoratorCloseMixin",
+    "DecoratorControllerMixin",
+    "DecoratorSkinMixin",
+    "JFXDialogMixin",
+    "JFXDialogPaneMixin",
+    "LauncherStartupMixin",
+    "MessageDialogPaneMixin",
+    "PluginManagementPageMixin",
+    "PluginStorePageMixin",
+    "SpinnerPaneMixin",
+    "StartupLogoMixin",
+    "StartupWindowAnimationMixin",
+    "TaskExecutorDialogPaneAccessor",
+    "TaskExecutorDialogPaneMixin",
+    "TransitionPaneMixin",
+    "VersionsPageSkinMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
