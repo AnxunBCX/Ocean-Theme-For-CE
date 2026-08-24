@@ -429,20 +429,26 @@ final class OceanThemeService {
         return css.append(')').toString();
     }
 
-    /// Clips ordered stops to JavaFX's visible range with interpolated mathematical boundaries.
+    /// Clips ordered stops to JavaFX's visible range while interpolating only missing boundaries.
     static @Unmodifiable List<OpenPclThemeEngine.ColorStop> javaFxRenderableStops(
             @Unmodifiable List<OpenPclThemeEngine.ColorStop> stops) {
         if (stops.isEmpty()) {
             return List.of();
         }
         List<OpenPclThemeEngine.ColorStop> renderable = new ArrayList<>();
-        renderable.add(new OpenPclThemeEngine.ColorStop(0, interpolatedColorAt(stops, 0)));
+        boolean hasStart = stops.stream().anyMatch(stop -> stop.offset() == 0);
+        boolean hasEnd = stops.stream().anyMatch(stop -> stop.offset() == 1);
+        if (!hasStart) {
+            renderable.add(new OpenPclThemeEngine.ColorStop(0, interpolatedColorAt(stops, 0)));
+        }
         for (OpenPclThemeEngine.ColorStop stop : stops) {
-            if (stop.offset() > 0 && stop.offset() < 1) {
+            if (stop.offset() >= 0 && stop.offset() <= 1) {
                 renderable.add(stop);
             }
         }
-        renderable.add(new OpenPclThemeEngine.ColorStop(1, interpolatedColorAt(stops, 1)));
+        if (!hasEnd) {
+            renderable.add(new OpenPclThemeEngine.ColorStop(1, interpolatedColorAt(stops, 1)));
+        }
         return List.copyOf(renderable);
     }
 

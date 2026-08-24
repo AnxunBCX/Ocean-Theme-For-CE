@@ -109,23 +109,24 @@ final class OpenPclThemeEngineTest {
     /// Verifies temporary rainbow previews retain every caller-controlled palette input.
     @Test
     void temporaryRainbowPaletteUsesCallerControlsAndFourTitleStops() {
-        OpenPclThemeEngine.Palette palette = OpenPclThemeEngine.calculateTemporary(103, 42, -7, true);
+        OpenPclThemeEngine.Palette palette = OpenPclThemeEngine.calculateTemporary(300, 45, -7, true);
 
-        assertEquals(103, palette.hue());
-        assertEquals(42, palette.saturation());
+        assertEquals(300, palette.hue());
+        assertEquals(45, palette.saturation());
         assertEquals(-7, palette.lightAdjust());
         assertEquals(OpenPclThemeEngine.NO_TITLE_IMAGE_ID, palette.titleImageId());
         assertEquals(0, palette.titleImageOpacity());
-        assertEquals(OpenPclThemeEngine.fromHsl2(103, 42, 38), palette.colors().get(1));
-        assertStops(palette.titleStops(),
-                stop(0, 82, 42, 53),
-                stop(0.33, 96, 42, 47),
-                stop(0.67, 110, 42, 47),
-                stop(1, 124, 42, 53));
+        assertEquals(OpenPclThemeEngine.fromHsl2(300, 45, 38), palette.colors().get(1));
+        assertEquals(List.of(
+                new OpenPclThemeEngine.ColorStop(0, OpenPclThemeEngine.fromHsl2(279, 45, 46)),
+                new OpenPclThemeEngine.ColorStop(0.33, OpenPclThemeEngine.fromHsl2(293, 45, 40)),
+                new OpenPclThemeEngine.ColorStop(0.67, OpenPclThemeEngine.fromHsl2(307, 45, 40)),
+                new OpenPclThemeEngine.ColorStop(1, OpenPclThemeEngine.fromHsl2(321, 45, 46))),
+                palette.titleStops());
         assertStops(palette.pageStops(),
-                stop(-0.1, 83, 21, 80),
-                stop(0.4, 103, 37.8, 90),
-                stop(1.1, 123, 21, 80));
+                stop(-0.1, 280, 22.5, 80),
+                stop(0.4, 300, 40.5, 90),
+                stop(1.1, 320, 22.5, 80));
     }
 
     /// Verifies temporary ordinary previews use three title stops and no image metadata.

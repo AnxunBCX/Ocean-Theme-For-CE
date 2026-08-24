@@ -179,6 +179,21 @@ final class OceanSpecialThemeFrameRateTest {
                 () -> renderable.add(new OpenPclThemeEngine.ColorStop(0.75, Color.WHITE)));
     }
 
+    /// Verifies exact repeated boundary stops retain their order and hard color transitions.
+    @Test
+    void javaFxRenderableStopsPreserveRepeatedExactBoundaries() {
+        @Unmodifiable List<OpenPclThemeEngine.ColorStop> source = List.of(
+                new OpenPclThemeEngine.ColorStop(-0.5, Color.BLACK),
+                new OpenPclThemeEngine.ColorStop(0, Color.RED),
+                new OpenPclThemeEngine.ColorStop(0, Color.ORANGE),
+                new OpenPclThemeEngine.ColorStop(0.5, Color.GREEN),
+                new OpenPclThemeEngine.ColorStop(1, Color.BLUE),
+                new OpenPclThemeEngine.ColorStop(1, Color.WHITE),
+                new OpenPclThemeEngine.ColorStop(1.5, Color.PURPLE));
+
+        assertEquals(source.subList(1, 6), OceanThemeService.javaFxRenderableStops(source));
+    }
+
     /// Verifies JavaFX resolves the render-equivalent page gradient while raw OpenPCL stops remain published.
     @Test
     void javaFxParsesRenderablePageGradientWithInterpolatedBoundaries() throws InterruptedException {

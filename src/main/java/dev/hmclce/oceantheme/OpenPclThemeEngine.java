@@ -249,10 +249,10 @@ final class OpenPclThemeEngine {
         }
         if (rainbowTitle) {
             return List.of(
-                    colorStop(0, hue - 21, saturation, 53),
-                    colorStop(0.33, hue - 7, saturation, 47),
-                    colorStop(0.67, hue + 7, saturation, 47),
-                    colorStop(1, hue + 21, saturation, 53));
+                    colorStop(0, hue - 21, saturation, 53 + lightAdjust),
+                    colorStop(0.33, hue - 7, saturation, 47 + lightAdjust),
+                    colorStop(0.67, hue + 7, saturation, 47 + lightAdjust),
+                    colorStop(1, hue + 21, saturation, 53 + lightAdjust));
         }
         return List.of(
                 colorStop(0, hue + offsets.left(), saturation, 48 + lightAdjust),
