@@ -450,6 +450,50 @@ final class OceanThemeLifecycleTest {
         FxTestSupport.onFxThread(() -> assertNull(currentTimeline()));
     }
 
+    /// Verifies initialization invalidates an old temporary lifecycle without restoring its persistent palette.
+    @Test
+    void initializeDoesNotRestorePreviousLifecyclePalette(@TempDir Path dataDirectory)
+            throws InterruptedException {
+        activatePlugin(dataDirectory);
+        AtomicReference<@Nullable Decorator> decorator = new AtomicReference<>();
+        AtomicReference<@Nullable String> whiteoutStyle = new AtomicReference<>();
+        FxTestSupport.onFxThread(() -> {
+            Decorator current = createDecoratorWithTitleImage();
+            OceanThemeService.applyTheme(42);
+            OceanThemeService.applyToDecorator(current);
+            OceanThemeService.previewWhiteoutPalette();
+            assertNull(titleImage(current).getImage());
+            whiteoutStyle.set(current.getRoot().getStyle());
+            decorator.set(current);
+        });
+
+        CountDownLatch fxBlocked = new CountDownLatch(1);
+        CountDownLatch releaseFx = new CountDownLatch(1);
+        blockFxQueue(fxBlocked, releaseFx);
+        try {
+            assertTrue(fxBlocked.await(10, TimeUnit.SECONDS), "JavaFX queue was not blocked");
+
+            OceanThemeService.initialize(dataDirectory.resolve("next-state"));
+            OceanThemeService.applyCurrent();
+
+            assertEquals(0, OceanThemeService.currentThemeId());
+            assertFalse(temporaryPaletteActive());
+            assertNull(currentTimeline());
+        } finally {
+            releaseFx.countDown();
+        }
+
+        FxTestSupport.onFxThread(() -> {
+            Decorator current = Objects.requireNonNull(decorator.get());
+            assertEquals(whiteoutStyle.get(), current.getRoot().getStyle(),
+                    "initialization must not queue restoration from the previous data directory");
+            assertNull(titleImage(current).getImage());
+            assertFalse(titleImage(current).isVisible());
+            assertNull(currentTimeline());
+            assertFalse(temporaryPaletteActive());
+        });
+    }
+
     /// Initializes both services, enables the plugin, and drains its initial apply task.
     private static OceanThemePlugin activatePlugin(Path dataDirectory) throws InterruptedException {
         FxTestSupport.onFxThread(() -> {
