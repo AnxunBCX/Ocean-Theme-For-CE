@@ -7,10 +7,13 @@ import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.scene.Node;
+import javafx.scene.Scene;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
+import javafx.scene.paint.Paint;
 import org.jackhuang.hmcl.ui.Controllers;
 import org.jackhuang.hmcl.ui.construct.Navigator;
 import org.jackhuang.hmcl.ui.decorator.Decorator;
@@ -117,6 +120,86 @@ final class OceanThemeLifecycleTest {
 
             assertNull(currentTimeline(), "unload must release the service Timeline");
             assertEquals(Animation.Status.STOPPED, timeline.getStatus());
+        });
+    }
+
+    /// Verifies a production rainbow tick bypasses root CSS and stop restores the captured Paint.
+    @Test
+    void rainbowTickPublishesDirectPaintAndStopRestoresCss(@TempDir Path dataDirectory)
+            throws InterruptedException {
+        activatePlugin(dataDirectory);
+
+        FxTestSupport.onFxThread(() -> {
+            Decorator decorator = createDecoratorWithTitleImage();
+            StackPane root = (StackPane) decorator.getRoot();
+            Region toolbar = new Region();
+            toolbar.getStyleClass().add("jfx-tool-bar");
+            toolbar.setStyle("-fx-background-color: -ocean-title-background;");
+            root.getChildren().add(toolbar);
+            new Scene(root, 320, 180);
+
+            OceanThemeService.applyTheme(OpenPclThemeEngine.RAINBOW_THEME_ID);
+            OceanThemeService.applyToDecorator(decorator);
+            root.applyCss();
+
+            Timeline timeline = Objects.requireNonNull(currentTimeline(), "theme 12 did not start");
+            OceanDynamicPalettePublisher publisher = Objects.requireNonNull(
+                    currentPublisher(), "theme 12 did not create a Paint publisher");
+            String rootStyle = root.getStyle();
+            Paint initialTitle = firstBackgroundPaint(toolbar);
+
+            Objects.requireNonNull(timeline.getKeyFrames().get(0).getOnFinished())
+                    .handle(new ActionEvent());
+
+            assertSame(publisher, currentPublisher());
+            assertEquals(rootStyle, root.getStyle(), "a production tick must not rewrite root CSS");
+            assertNotEquals(initialTitle, firstBackgroundPaint(toolbar));
+
+            OceanThemeService.stopSpecialEffects();
+
+            assertNull(currentTimeline());
+            assertNull(currentPublisher());
+            assertEquals(initialTitle, firstBackgroundPaint(toolbar));
+        });
+    }
+
+    /// Verifies a full CSS palette change replaces the publisher whose templates use the old baseline.
+    @Test
+    void brightnessChangeRestartsRainbowPublisherAgainstNewCssBaseline(@TempDir Path dataDirectory)
+            throws InterruptedException {
+        activatePlugin(dataDirectory);
+
+        FxTestSupport.onFxThread(() -> {
+            Decorator decorator = createDecoratorWithTitleImage();
+            StackPane root = (StackPane) decorator.getRoot();
+            Region colorOneSurface = new Region();
+            colorOneSurface.setStyle("-fx-background-color: -ocean-color-1;");
+            root.getChildren().add(colorOneSurface);
+            new Scene(root, 320, 180);
+            setRainbowHue(0);
+
+            OceanThemeService.applyTheme(OpenPclThemeEngine.RAINBOW_THEME_ID);
+            root.applyCss();
+            Timeline originalTimeline = Objects.requireNonNull(currentTimeline());
+            OceanDynamicPalettePublisher originalPublisher = Objects.requireNonNull(currentPublisher());
+            Objects.requireNonNull(originalTimeline.getKeyFrames().get(0).getOnFinished())
+                    .handle(new ActionEvent());
+
+            OceanThemeService.setDarkMode(false);
+            root.applyCss();
+
+            Timeline restartedTimeline = Objects.requireNonNull(currentTimeline());
+            OceanDynamicPalettePublisher restartedPublisher = Objects.requireNonNull(currentPublisher());
+            Paint beforeNextTick = firstBackgroundPaint(colorOneSurface);
+            Objects.requireNonNull(restartedTimeline.getKeyFrames().get(0).getOnFinished())
+                    .handle(new ActionEvent());
+
+            assertNotSame(originalTimeline, restartedTimeline,
+                    "a CSS baseline change must replace the old rainbow Timeline");
+            assertNotSame(originalPublisher, restartedPublisher,
+                    "a CSS baseline change must replace the old Paint mapper");
+            assertNotEquals(beforeNextTick, firstBackgroundPaint(colorOneSurface),
+                    "the replacement publisher must keep Color1 moving after a brightness change");
         });
     }
 
@@ -782,6 +865,23 @@ final class OceanThemeLifecycleTest {
         } catch (ReflectiveOperationException exception) {
             throw new AssertionError("could not inspect special-theme Timeline", exception);
         }
+    }
+
+    /// Reads the direct Paint publisher paired with the current special-theme Timeline.
+    private static @Nullable OceanDynamicPalettePublisher currentPublisher() {
+        try {
+            Field field = OceanThemeService.class.getDeclaredField("specialThemePublisher");
+            field.setAccessible(true);
+            return (OceanDynamicPalettePublisher) field.get(null);
+        } catch (ReflectiveOperationException exception) {
+            throw new AssertionError("could not inspect special-theme Paint publisher", exception);
+        }
+    }
+
+    /// Returns the first background fill used by one lifecycle test surface.
+    private static Paint firstBackgroundPaint(Region region) {
+        assertFalse(region.getBackground().getFills().isEmpty(), "test surface has no background fill");
+        return region.getBackground().getFills().get(0).getFill();
     }
 
     /// Reads process-level rainbow hue to verify stopped ticks cannot mutate it.

@@ -1,12 +1,22 @@
 package dev.hmclce.oceantheme;
 
+import com.jfoenix.controls.JFXButton;
+import com.jfoenix.controls.JFXTextField;
 import dev.hmclce.oceantheme.animation.FxTestSupport;
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.css.PseudoClass;
+import javafx.geometry.Insets;
 import javafx.scene.Scene;
+import javafx.scene.control.Label;
+import javafx.scene.effect.DropShadow;
+import javafx.scene.layout.Background;
 import javafx.scene.layout.BackgroundFill;
+import javafx.scene.layout.CornerRadii;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.LinearGradient;
+import javafx.scene.paint.Paint;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Unmodifiable;
 import org.junit.jupiter.api.BeforeAll;
@@ -23,10 +33,12 @@ import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/// Verifies that the rainbow theme publishes complete OpenPCL CSS palettes at its native cadence.
+/// Verifies complete OpenPCL rainbow publication without per-frame root CSS invalidation.
 @NotNullByDefault
 final class OceanSpecialThemeFrameRateTest {
     /// Matches every serialized gradient stop percentage.
@@ -56,12 +68,581 @@ final class OceanSpecialThemeFrameRateTest {
                 OceanThemeService.specialRefreshIntervalMillis());
     }
 
-    /// Verifies that the implementation uses one CSS-publishing Timeline and no direct Paint ownership.
+    /// Verifies animated OpenPCL frames change Paint values without invalidating root CSS or warning colors.
     @Test
-    void usesTimelineWithoutLegacySceneGraphAnimation() throws Exception {
+    void updatesRainbowPaintsWithoutRewritingRootStyleOrSemanticWarnings() throws InterruptedException {
+        FxTestSupport.onFxThread(() -> {
+            OpenPclThemeEngine.Palette initialPalette = palette(12, 0);
+            OpenPclThemeEngine.Palette laterPalette = palette(12, 120);
+
+            Region toolbar = new Region();
+            toolbar.getStyleClass().add("jfx-tool-bar");
+            toolbar.setStyle("-fx-background-color: -ocean-title-background;");
+            Region page = new Region();
+            page.getStyleClass().add("ocean-shell-content");
+            page.setStyle("-fx-background-color: -ocean-page-background;");
+            Region warning = new Region();
+            warning.getStyleClass().add("ocean-warning-notice");
+            warning.setStyle("-fx-background-color: #fff5c2; -fx-border-color: #d39b00;");
+
+            StackPane root = new StackPane(toolbar, page, warning);
+            root.setStyle(OceanThemeService.paletteStyle(initialPalette, false));
+            new Scene(root, 320, 180);
+            root.applyCss();
+
+            String rootStyle = root.getStyle();
+            Paint initialTitle = firstBackgroundPaint(toolbar);
+            Paint initialPage = firstBackgroundPaint(page);
+            Paint initialWarning = firstBackgroundPaint(warning);
+            Paint initialWarningBorder = firstBorderPaint(warning);
+
+            OceanThemeService.refreshAnimatedTreeForTest(root, initialPalette, false);
+            try {
+                OceanThemeService.applyAnimatedTreeForTest(laterPalette, false);
+
+                assertEquals(rootStyle, root.getStyle(),
+                        "a rainbow tick must not replace the decorator root style");
+                assertNotEquals(initialTitle, firstBackgroundPaint(toolbar));
+                assertNotEquals(initialPage, firstBackgroundPaint(page));
+                assertEquals(initialWarning, firstBackgroundPaint(warning),
+                        "the fixed yellow warning frame must remain semantic");
+                assertEquals(initialWarningBorder, firstBorderPaint(warning),
+                        "the fixed yellow warning border must remain semantic");
+            } finally {
+                OceanThemeService.restoreAnimatedTreeForTest();
+            }
+
+            assertEquals(initialTitle, firstBackgroundPaint(toolbar));
+            assertEquals(initialPage, firstBackgroundPaint(page));
+            assertEquals(initialWarning, firstBackgroundPaint(warning));
+            assertEquals(initialWarningBorder, firstBorderPaint(warning));
+        });
+    }
+
+    /// Verifies routine pseudo-class CSS pulses cannot replace the currently published rainbow frame.
+    @Test
+    void keepsPublishedRainbowFrameAcrossRoutineCssPulses() throws InterruptedException {
+        FxTestSupport.onFxThread(() -> {
+            OpenPclThemeEngine.Palette initialPalette = palette(12, 0);
+            OpenPclThemeEngine.Palette laterPalette = palette(12, 120);
+
+            Region toolbar = new Region();
+            toolbar.getStyleClass().add("jfx-tool-bar");
+            Region field = new Region();
+            field.getStyleClass().add("ocean-shell-field");
+            Label accentTitle = new Label("Accent");
+            accentTitle.getStyleClass().add("ocean-shell-card-title");
+            StackPane root = new StackPane(toolbar, field, accentTitle);
+            root.getStyleClass().addAll("ocean-theme-root", "ocean-palette-active");
+            root.getStylesheets().add(Objects.requireNonNull(
+                    OceanSpecialThemeFrameRateTest.class.getResource(
+                            "/dev/hmclce/oceantheme/ocean-theme.css")).toExternalForm());
+            root.setStyle(OceanThemeService.paletteStyle(initialPalette, false));
+            new Scene(root, 320, 180);
+            root.applyCss();
+
+            Paint initialTitle = firstBackgroundPaint(toolbar);
+            Paint initialBorder = firstBorderPaint(field);
+            Paint initialForeground = accentTitle.getTextFill();
+            OceanThemeService.refreshAnimatedTreeForTest(root, initialPalette, false);
+            try {
+                OceanThemeService.applyAnimatedTreeForTest(laterPalette, false);
+                assertFalse(toolbar.backgroundProperty().isBound(),
+                        "dynamic palette ownership must not freeze CSS pseudo-class backgrounds");
+                assertFalse(field.borderProperty().isBound(),
+                        "dynamic palette ownership must not freeze CSS pseudo-class borders");
+                assertFalse(accentTitle.textFillProperty().isBound(),
+                        "dynamic palette ownership must not freeze CSS pseudo-class foregrounds");
+                Paint publishedTitle = firstBackgroundPaint(toolbar);
+                Paint publishedBorder = firstBorderPaint(field);
+                Paint publishedForeground = accentTitle.getTextFill();
+                assertNotEquals(initialTitle, publishedTitle);
+                assertNotEquals(initialBorder, publishedBorder);
+                assertNotEquals(initialForeground, publishedForeground);
+
+                toolbar.pseudoClassStateChanged(PseudoClass.getPseudoClass("hover"), true);
+                field.pseudoClassStateChanged(PseudoClass.getPseudoClass("hover"), true);
+                accentTitle.pseudoClassStateChanged(PseudoClass.getPseudoClass("hover"), true);
+                root.applyCss();
+
+                assertEquals(publishedTitle, firstBackgroundPaint(toolbar),
+                        "CSS interaction pulses must not restore a stale palette between rainbow ticks");
+                assertEquals(publishedBorder, firstBorderPaint(field),
+                        "CSS interaction pulses must not restore a stale palette border");
+                assertEquals(publishedForeground, accentTitle.getTextFill(),
+                        "CSS interaction pulses must not restore a stale palette foreground");
+            } finally {
+                OceanThemeService.restoreAnimatedTreeForTest();
+            }
+        });
+    }
+
+    /// Verifies animated colors follow computed CSS Paint roles instead of guessed style-class roles.
+    @Test
+    void mapsComputedCssPaintRolesWithoutRecoloringFixedPaints() throws InterruptedException {
+        FxTestSupport.onFxThread(() -> {
+            OpenPclThemeEngine.Palette initialPalette = palette(12, 0);
+            OpenPclThemeEngine.Palette laterPalette = palette(12, 120);
+
+            Region fixedCard = new Region();
+            fixedCard.getStyleClass().add("card");
+            fixedCard.setStyle("-fx-background-color: orange;");
+            Region colorFourSurface = new Region();
+            colorFourSurface.setStyle("-fx-background-color: -ocean-color-4;");
+            Region colorSixBorder = new Region();
+            colorSixBorder.setStyle("-fx-border-color: -ocean-color-6;");
+            Label fixedAccentClass = new Label("Fixed");
+            fixedAccentClass.getStyleClass().add("ocean-shell-card-title");
+            fixedAccentClass.setStyle("-fx-text-fill: orange;");
+            Label colorTwoText = new Label("Color2");
+            colorTwoText.setStyle("-fx-text-fill: -ocean-color-2;");
+
+            StackPane root = new StackPane(
+                    fixedCard, colorFourSurface, colorSixBorder, fixedAccentClass, colorTwoText);
+            root.setStyle(OceanThemeService.paletteStyle(initialPalette, false));
+            new Scene(root, 320, 180);
+            root.applyCss();
+
+            Paint fixedCardPaint = firstBackgroundPaint(fixedCard);
+            Paint fixedTextPaint = fixedAccentClass.getTextFill();
+            OceanThemeService.refreshAnimatedTreeForTest(root, initialPalette, false);
+            try {
+                OceanThemeService.applyAnimatedTreeForTest(laterPalette, false);
+
+                assertEquals(fixedCardPaint, firstBackgroundPaint(fixedCard));
+                assertEquals(laterPalette.colors().get(3), firstBackgroundPaint(colorFourSurface));
+                assertEquals(laterPalette.colors().get(5), firstBorderPaint(colorSixBorder));
+                assertEquals(fixedTextPaint, fixedAccentClass.getTextFill());
+                assertEquals(laterPalette.colors().get(1), colorTwoText.getTextFill());
+            } finally {
+                OceanThemeService.restoreAnimatedTreeForTest();
+            }
+        });
+    }
+
+    /// Verifies every derived palette percentage used by Ocean CSS follows the current frame.
+    @Test
+    void mapsDerivedPalettePercentagesUsedByOceanStylesheets() throws InterruptedException {
+        FxTestSupport.onFxThread(() -> {
+            OpenPclThemeEngine.Palette initialPalette = palette(12, 0);
+            OpenPclThemeEngine.Palette laterPalette = palette(12, 120);
+
+            Region animatedColorFive26 = derivedSurface("derive(-ocean-color-5, 26%)");
+            Region animatedAccent74 = derivedSurface("derive(-ocean-accent, 74%)");
+            Region animatedFxAccent76 = derivedSurface("derive(-fx-accent, 76%)");
+            StackPane animatedRoot = new StackPane(
+                    animatedColorFive26, animatedAccent74, animatedFxAccent76);
+            animatedRoot.setStyle(OceanThemeService.paletteStyle(initialPalette, false));
+            new Scene(animatedRoot, 320, 180);
+            animatedRoot.applyCss();
+
+            Region expectedColorFive26 = derivedSurface("derive(-ocean-color-5, 26%)");
+            Region expectedAccent74 = derivedSurface("derive(-ocean-accent, 74%)");
+            Region expectedFxAccent76 = derivedSurface("derive(-fx-accent, 76%)");
+            StackPane expectedRoot = new StackPane(
+                    expectedColorFive26, expectedAccent74, expectedFxAccent76);
+            expectedRoot.setStyle(OceanThemeService.paletteStyle(laterPalette, false));
+            new Scene(expectedRoot, 320, 180);
+            expectedRoot.applyCss();
+
+            OceanThemeService.refreshAnimatedTreeForTest(animatedRoot, initialPalette, false);
+            try {
+                OceanThemeService.applyAnimatedTreeForTest(laterPalette, false);
+
+                assertEquals(firstBackgroundPaint(expectedColorFive26),
+                        firstBackgroundPaint(animatedColorFive26));
+                assertEquals(firstBackgroundPaint(expectedAccent74),
+                        firstBackgroundPaint(animatedAccent74));
+                assertEquals(firstBackgroundPaint(expectedFxAccent76),
+                        firstBackgroundPaint(animatedFxAccent76));
+            } finally {
+                OceanThemeService.restoreAnimatedTreeForTest();
+            }
+        });
+    }
+
+    /// Verifies JavaFX-interpolated page-gradient boundaries follow the same current frame as its center.
+    @Test
+    void mapsInterpolatedJavaFxPageGradientBoundaries() throws InterruptedException {
+        FxTestSupport.onFxThread(() -> {
+            OpenPclThemeEngine.Palette initialPalette = palette(12, 0);
+            OpenPclThemeEngine.Palette laterPalette = palette(12, 120);
+
+            Region animatedPage = derivedSurface("-ocean-page-background");
+            StackPane animatedRoot = new StackPane(animatedPage);
+            animatedRoot.setStyle(OceanThemeService.paletteStyle(initialPalette, false));
+            new Scene(animatedRoot, 320, 180);
+            animatedRoot.applyCss();
+
+            Region expectedPage = derivedSurface("-ocean-page-background");
+            StackPane expectedRoot = new StackPane(expectedPage);
+            expectedRoot.setStyle(OceanThemeService.paletteStyle(laterPalette, false));
+            new Scene(expectedRoot, 320, 180);
+            expectedRoot.applyCss();
+
+            OceanThemeService.refreshAnimatedTreeForTest(animatedRoot, initialPalette, false);
+            try {
+                OceanThemeService.applyAnimatedTreeForTest(laterPalette, false);
+
+                assertLinearGradientEquals(
+                        firstBackgroundPaint(expectedPage), firstBackgroundPaint(animatedPage));
+            } finally {
+                OceanThemeService.restoreAnimatedTreeForTest();
+            }
+        });
+    }
+
+    /// Verifies non-foreground styleable Paint properties used by JFoenix follow the current frame.
+    @Test
+    void mapsJfoenixFocusAndRipplePaintProperties() throws InterruptedException {
+        FxTestSupport.onFxThread(() -> {
+            OpenPclThemeEngine.Palette initialPalette = palette(12, 0);
+            OpenPclThemeEngine.Palette laterPalette = palette(12, 120);
+
+            JFXTextField animatedField = new JFXTextField();
+            animatedField.setStyle(
+                    "-jfx-focus-color: -ocean-accent; -jfx-unfocus-color: -ocean-color-5;");
+            JFXButton animatedButton = new JFXButton("Action");
+            animatedButton.setStyle("-jfx-rippler-fill: -ocean-accent-transparent-10;");
+            StackPane animatedRoot = new StackPane(animatedField, animatedButton);
+            animatedRoot.setStyle(OceanThemeService.paletteStyle(initialPalette, false));
+            new Scene(animatedRoot, 320, 180);
+            animatedRoot.applyCss();
+
+            JFXTextField expectedField = new JFXTextField();
+            expectedField.setStyle(
+                    "-jfx-focus-color: -ocean-accent; -jfx-unfocus-color: -ocean-color-5;");
+            JFXButton expectedButton = new JFXButton("Action");
+            expectedButton.setStyle("-jfx-rippler-fill: -ocean-accent-transparent-10;");
+            StackPane expectedRoot = new StackPane(expectedField, expectedButton);
+            expectedRoot.setStyle(OceanThemeService.paletteStyle(laterPalette, false));
+            new Scene(expectedRoot, 320, 180);
+            expectedRoot.applyCss();
+
+            OceanThemeService.refreshAnimatedTreeForTest(animatedRoot, initialPalette, false);
+            try {
+                OceanThemeService.applyAnimatedTreeForTest(laterPalette, false);
+
+                assertEquals(expectedField.getFocusColor(), animatedField.getFocusColor());
+                assertEquals(expectedField.getUnFocusColor(), animatedField.getUnFocusColor());
+                assertEquals(expectedButton.getRipplerFill(), animatedButton.getRipplerFill());
+            } finally {
+                OceanThemeService.restoreAnimatedTreeForTest();
+            }
+        });
+    }
+
+    /// Verifies palette-active dialog actions do not inherit the fixed-white foreground exemption.
+    @Test
+    void mapsDialogPrimaryPaletteForeground() throws InterruptedException {
+        FxTestSupport.onFxThread(() -> {
+            OpenPclThemeEngine.Palette initialPalette = palette(12, 0);
+            OpenPclThemeEngine.Palette laterPalette = palette(12, 120);
+
+            JFXButton animatedAction = new JFXButton("Confirm");
+            animatedAction.getStyleClass().add("ocean-dialog-primary");
+            animatedAction.setStyle("-fx-text-fill: -ocean-text;");
+            StackPane animatedRoot = new StackPane(animatedAction);
+            animatedRoot.setStyle(OceanThemeService.paletteStyle(initialPalette, false));
+            new Scene(animatedRoot, 320, 180);
+            animatedRoot.applyCss();
+
+            JFXButton expectedAction = new JFXButton("Confirm");
+            expectedAction.getStyleClass().add("ocean-dialog-primary");
+            expectedAction.setStyle("-fx-text-fill: -ocean-text;");
+            StackPane expectedRoot = new StackPane(expectedAction);
+            expectedRoot.setStyle(OceanThemeService.paletteStyle(laterPalette, false));
+            new Scene(expectedRoot, 320, 180);
+            expectedRoot.applyCss();
+
+            OceanThemeService.refreshAnimatedTreeForTest(animatedRoot, initialPalette, false);
+            try {
+                OceanThemeService.applyAnimatedTreeForTest(laterPalette, false);
+
+                assertEquals(expectedAction.getTextFill(), animatedAction.getTextFill());
+            } finally {
+                OceanThemeService.restoreAnimatedTreeForTest();
+            }
+        });
+    }
+
+    /// Verifies palette-colored CSS shadows follow the current frame without changing their geometry.
+    @Test
+    void mapsDropShadowColorsUsedByOceanStylesheets() throws InterruptedException {
+        FxTestSupport.onFxThread(() -> {
+            OpenPclThemeEngine.Palette initialPalette = palette(12, 0);
+            OpenPclThemeEngine.Palette laterPalette = palette(12, 120);
+
+            Region animatedCard = new Region();
+            animatedCard.setStyle(
+                    "-fx-effect: dropshadow(gaussian, -ocean-color-5, 12, 0.10, 0, 2);");
+            StackPane animatedRoot = new StackPane(animatedCard);
+            animatedRoot.setStyle(OceanThemeService.paletteStyle(initialPalette, false));
+            new Scene(animatedRoot, 320, 180);
+            animatedRoot.applyCss();
+
+            Region expectedCard = new Region();
+            expectedCard.setStyle(
+                    "-fx-effect: dropshadow(gaussian, -ocean-color-5, 12, 0.10, 0, 2);");
+            StackPane expectedRoot = new StackPane(expectedCard);
+            expectedRoot.setStyle(OceanThemeService.paletteStyle(laterPalette, false));
+            new Scene(expectedRoot, 320, 180);
+            expectedRoot.applyCss();
+
+            OceanThemeService.refreshAnimatedTreeForTest(animatedRoot, initialPalette, false);
+            try {
+                OceanThemeService.applyAnimatedTreeForTest(laterPalette, false);
+
+                assertDropShadowEquals(expectedCard.getEffect(), animatedCard.getEffect());
+            } finally {
+                OceanThemeService.restoreAnimatedTreeForTest();
+            }
+        });
+    }
+
+    /// Verifies a hover-only CSS shadow is mapped immediately when its resting effect is null.
+    @Test
+    void mapsPseudoClassEffectCreatedAfterRainbowPublication() throws InterruptedException {
+        FxTestSupport.onFxThread(() -> {
+            OpenPclThemeEngine.Palette initialPalette = palette(12, 0);
+            OpenPclThemeEngine.Palette laterPalette = palette(12, 120);
+
+            Region animatedCard = new Region();
+            animatedCard.getStyleClass().addAll("ocean-shell-card", "ocean-plugin-card");
+            StackPane animatedRoot = new StackPane(animatedCard);
+            animatedRoot.getStyleClass().addAll("ocean-theme-root", "ocean-palette-active");
+            animatedRoot.getStylesheets().add(Objects.requireNonNull(
+                    OceanSpecialThemeFrameRateTest.class.getResource(
+                            "/dev/hmclce/oceantheme/ocean-theme.css")).toExternalForm());
+            animatedRoot.setStyle(OceanThemeService.paletteStyle(initialPalette, false));
+            new Scene(animatedRoot, 320, 180);
+            animatedRoot.applyCss();
+            assertNull(animatedCard.getEffect());
+
+            Region expectedCard = new Region();
+            expectedCard.getStyleClass().addAll("ocean-shell-card", "ocean-plugin-card");
+            StackPane expectedRoot = new StackPane(expectedCard);
+            expectedRoot.getStyleClass().addAll("ocean-theme-root", "ocean-palette-active");
+            expectedRoot.getStylesheets().add(Objects.requireNonNull(
+                    OceanSpecialThemeFrameRateTest.class.getResource(
+                            "/dev/hmclce/oceantheme/ocean-theme.css")).toExternalForm());
+            expectedRoot.setStyle(OceanThemeService.paletteStyle(laterPalette, false));
+            new Scene(expectedRoot, 320, 180);
+
+            OceanThemeService.refreshAnimatedTreeForTest(animatedRoot, initialPalette, false);
+            try {
+                OceanThemeService.applyAnimatedTreeForTest(laterPalette, false);
+                animatedCard.pseudoClassStateChanged(PseudoClass.getPseudoClass("hover"), true);
+                animatedRoot.applyCss();
+                expectedCard.pseudoClassStateChanged(PseudoClass.getPseudoClass("hover"), true);
+                expectedRoot.applyCss();
+
+                assertDropShadowEquals(expectedCard.getEffect(), animatedCard.getEffect());
+            } finally {
+                OceanThemeService.restoreAnimatedTreeForTest();
+            }
+        });
+    }
+
+    /// Verifies CSS pseudo classes can change palette roles without exposing the stale root palette.
+    @Test
+    void tracksPseudoClassPaintRolesWithinTheCurrentRainbowFrame() throws InterruptedException {
+        FxTestSupport.onFxThread(() -> {
+            OpenPclThemeEngine.Palette initialPalette = palette(12, 0);
+            OpenPclThemeEngine.Palette laterPalette = palette(12, 120);
+
+            Label title = new Label("Card title");
+            title.getStyleClass().add("ocean-shell-card-title");
+            StackPane card = new StackPane(title);
+            card.getStyleClass().add("ocean-shell-card");
+            StackPane root = new StackPane(card);
+            root.getStyleClass().addAll("ocean-theme-root", "ocean-palette-active");
+            root.getStylesheets().add(Objects.requireNonNull(
+                    OceanSpecialThemeFrameRateTest.class.getResource(
+                            "/dev/hmclce/oceantheme/ocean-theme.css")).toExternalForm());
+            root.setStyle(OceanThemeService.paletteStyle(initialPalette, false));
+            new Scene(root, 320, 180);
+            root.applyCss();
+
+            OceanThemeService.refreshAnimatedTreeForTest(root, initialPalette, false);
+            try {
+                OceanThemeService.applyAnimatedTreeForTest(laterPalette, false);
+                assertEquals(laterPalette.colors().get(0), title.getTextFill());
+
+                card.pseudoClassStateChanged(PseudoClass.getPseudoClass("hover"), true);
+                root.applyCss();
+                assertEquals(laterPalette.colors().get(1), title.getTextFill());
+
+                card.pseudoClassStateChanged(PseudoClass.getPseudoClass("hover"), false);
+                root.applyCss();
+                assertEquals(laterPalette.colors().get(0), title.getTextFill());
+            } finally {
+                OceanThemeService.restoreAnimatedTreeForTest();
+            }
+        });
+    }
+
+    /// Verifies direct rainbow publication leaves bound background and foreground properties untouched.
+    @Test
+    void leavesBoundPaintPropertiesUntouched() throws InterruptedException {
+        FxTestSupport.onFxThread(() -> {
+            Background boundBackground = new Background(
+                    new BackgroundFill(Color.MAGENTA, CornerRadii.EMPTY, Insets.EMPTY));
+            SimpleObjectProperty<Background> backgroundSource =
+                    new SimpleObjectProperty<>(boundBackground);
+            Region boundSurface = new Region();
+            boundSurface.getStyleClass().add("card");
+            boundSurface.backgroundProperty().bind(backgroundSource);
+
+            Paint boundTextPaint = Color.ORANGE;
+            SimpleObjectProperty<Paint> textSource = new SimpleObjectProperty<>(boundTextPaint);
+            Label boundText = new Label("Bound");
+            boundText.textFillProperty().bind(textSource);
+
+            StackPane root = new StackPane(boundSurface, boundText);
+            root.setStyle(OceanThemeService.paletteStyle(palette(12, 0), false));
+            new Scene(root, 320, 180);
+
+            OceanThemeService.refreshAnimatedTreeForTest(root, palette(12, 0), false);
+            try {
+                OceanThemeService.applyAnimatedTreeForTest(palette(12, 120), false);
+
+                assertEquals(boundBackground, boundSurface.getBackground());
+                assertEquals(boundTextPaint, boundText.getTextFill());
+                assertTrue(boundSurface.backgroundProperty().isBound());
+                assertTrue(boundText.textFillProperty().isBound());
+            } finally {
+                OceanThemeService.restoreAnimatedTreeForTest();
+            }
+
+            assertEquals(boundBackground, boundSurface.getBackground());
+            assertEquals(boundTextPaint, boundText.getTextFill());
+        });
+    }
+
+    /// Verifies semantic foregrounds stay fixed while ordinary text follows and restores the palette.
+    @Test
+    void preservesSemanticForegroundsAndRestoresOrdinaryText() throws InterruptedException {
+        FxTestSupport.onFxThread(() -> {
+            Label ordinaryText = new Label("Ordinary");
+            ordinaryText.setStyle("-fx-text-fill: -ocean-text;");
+            Label warningText = new Label("Warning");
+            warningText.setStyle("-fx-text-fill: #6d4c00;");
+            StackPane warning = new StackPane(warningText);
+            warning.getStyleClass().add("ocean-warning-notice");
+
+            StackPane root = new StackPane(ordinaryText, warning);
+            root.setStyle(OceanThemeService.paletteStyle(palette(12, 0), false));
+            new Scene(root, 320, 180);
+            root.applyCss();
+
+            Paint initialOrdinary = ordinaryText.getTextFill();
+            Paint initialWarning = warningText.getTextFill();
+            OceanThemeService.refreshAnimatedTreeForTest(root, palette(12, 0), false);
+            try {
+                OceanThemeService.applyAnimatedTreeForTest(palette(12, 120), false);
+
+                assertNotEquals(initialOrdinary, ordinaryText.getTextFill());
+                assertEquals(initialWarning, warningText.getTextFill());
+            } finally {
+                OceanThemeService.restoreAnimatedTreeForTest();
+            }
+
+            assertEquals(initialOrdinary, ordinaryText.getTextFill());
+            assertEquals(initialWarning, warningText.getTextFill());
+        });
+    }
+
+    /// Verifies accent backgrounds, borders, and text all follow one direct rainbow frame.
+    @Test
+    void updatesAccentBackgroundsBordersAndForegroundsTogether() throws InterruptedException {
+        FxTestSupport.onFxThread(() -> {
+            OpenPclThemeEngine.Palette initialPalette = palette(12, 0);
+            OpenPclThemeEngine.Palette laterPalette = palette(12, 120);
+
+            Region selectedDot = new Region();
+            selectedDot.getStyleClass().add("dot");
+            selectedDot.setStyle("-fx-background-color: -ocean-accent;");
+            Region field = new Region();
+            field.getStyleClass().add("ocean-shell-field");
+            field.setStyle("-fx-background-color: -ocean-card; -fx-border-color: -ocean-accent;");
+            Label accentTitle = new Label("Accent");
+            accentTitle.getStyleClass().add("ocean-shell-card-title");
+            accentTitle.setStyle("-fx-text-fill: -ocean-accent;");
+
+            StackPane root = new StackPane(selectedDot, field, accentTitle);
+            root.setStyle(OceanThemeService.paletteStyle(initialPalette, false));
+            new Scene(root, 320, 180);
+            root.applyCss();
+
+            Paint initialDot = firstBackgroundPaint(selectedDot);
+            Paint initialBorder = firstBorderPaint(field);
+            Paint initialTitle = accentTitle.getTextFill();
+            Paint expectedAccent = laterPalette.colors().get(2);
+            OceanThemeService.refreshAnimatedTreeForTest(root, initialPalette, false);
+            try {
+                OceanThemeService.applyAnimatedTreeForTest(laterPalette, false);
+
+                assertEquals(expectedAccent, firstBackgroundPaint(selectedDot));
+                assertEquals(expectedAccent, firstBorderPaint(field));
+                assertEquals(expectedAccent, accentTitle.getTextFill());
+            } finally {
+                OceanThemeService.restoreAnimatedTreeForTest();
+            }
+
+            assertEquals(initialDot, firstBackgroundPaint(selectedDot));
+            assertEquals(initialBorder, firstBorderPaint(field));
+            assertEquals(initialTitle, accentTitle.getTextFill());
+        });
+    }
+
+    /// Verifies slider tracks and thumbs retain their distinct Color5, card, and accent roles.
+    @Test
+    void updatesSliderTrackThumbSurfaceAndThumbBorderTogether() throws InterruptedException {
+        FxTestSupport.onFxThread(() -> {
+            OpenPclThemeEngine.Palette initialPalette = palette(12, 0);
+            OpenPclThemeEngine.Palette laterPalette = palette(12, 120);
+
+            Region track = new Region();
+            track.getStyleClass().add("track");
+            track.setStyle("-fx-background-color: -ocean-color-5;");
+            Region thumb = new Region();
+            thumb.getStyleClass().add("thumb");
+            thumb.setStyle("-fx-background-color: -ocean-card; -fx-border-color: -ocean-accent;");
+            StackPane slider = new StackPane(track, thumb);
+            slider.getStyleClass().add("slider");
+            StackPane root = new StackPane(slider);
+            root.setStyle(OceanThemeService.paletteStyle(initialPalette, false));
+            new Scene(root, 320, 180);
+            root.applyCss();
+
+            Paint initialTrack = firstBackgroundPaint(track);
+            Paint initialThumb = firstBackgroundPaint(thumb);
+            Paint initialThumbBorder = firstBorderPaint(thumb);
+            OceanThemeService.refreshAnimatedTreeForTest(root, initialPalette, false);
+            try {
+                OceanThemeService.applyAnimatedTreeForTest(laterPalette, false);
+
+                assertEquals(laterPalette.colors().get(4), firstBackgroundPaint(track));
+                assertEquals(laterPalette.colors().get(7), firstBackgroundPaint(thumb));
+                assertEquals(laterPalette.colors().get(2), firstBorderPaint(thumb));
+            } finally {
+                OceanThemeService.restoreAnimatedTreeForTest();
+            }
+
+            assertEquals(initialTrack, firstBackgroundPaint(track));
+            assertEquals(initialThumb, firstBackgroundPaint(thumb));
+            assertEquals(initialThumbBorder, firstBorderPaint(thumb));
+        });
+    }
+
+    /// Verifies that the Timeline publishes cached Paint frames instead of invalidating root CSS.
+    @Test
+    void usesTimelineWithDirectPaintFramesAndNoRootCssTick() throws Exception {
         String source = serviceSource();
 
         assertTrue(source.contains("Timeline specialThemeTimeline"));
+        assertTrue(source.contains("OceanDynamicPalettePublisher specialThemePublisher"));
         assertTrue(source.contains("Duration.millis(OpenPclThemeEngine.RAINBOW_INTERVAL_MILLIS)"));
         assertTrue(source.contains("setCycleCount(Animation.INDEFINITE)"));
         assertTrue(source.contains("OpenPclThemeEngine.advanceRainbowHue(rainbowHue, rainbowStep)"));
@@ -71,17 +652,40 @@ final class OceanSpecialThemeFrameRateTest {
         assertTrue(source.contains("private static int rainbowStep;"));
         assertTrue(source.contains("private static boolean rainbowInitialized;"));
 
+        int timelineStart = source.indexOf("Timeline timeline = new Timeline();");
+        int timelineEnd = source.indexOf("timeline.setCycleCount", timelineStart);
+        assertTrue(timelineStart >= 0 && timelineEnd > timelineStart);
+        String timelineBody = source.substring(timelineStart, timelineEnd);
+        assertTrue(timelineBody.contains("publishRainbowFrame(generation, timeline, publisher);"));
+        assertFalse(timelineBody.contains("applyNow(generation);"),
+                "a rainbow tick must not rewrite the root inline style");
+
         for (String forbidden : List.of(
                 "AnimationTimer", "specialTargetFramesPerSecond", "advanceSpecialHue",
-                "refreshSpecialSurfaces", "applyAnimated", "AnimatedSurface",
-                "AnimatedForeground", "AnimatedPalette", "SurfaceRole", "ForegroundRole",
-                "StyleableProperty", "backgroundProperty().set(", "textFillProperty().set(",
-                "fillProperty().set(", "setBackground(", "setTextFill(", "setFill(",
-                "getChildrenUnmodifiable()", "collectAnimatedNodes", "SPECIAL_SURFACE",
-                "SPECIAL_FOREGROUND", "SPECIAL_TARGET_FPS", "SPECIAL_HUE_DEGREES_PER_SECOND",
-                "lookupAll(", ".lookup(")) {
+                "SPECIAL_TARGET_FPS", "SPECIAL_HUE_DEGREES_PER_SECOND", "lookupAll(", ".lookup(")) {
             assertFalse(source.contains(forbidden), () -> "legacy animation token remains: " + forbidden);
         }
+    }
+
+    /// Verifies periodic lazy-node discovery does not force a whole-tree JavaFX CSS pass.
+    @Test
+    void periodicDiscoverySkipsForcedCssRecalculation() throws Exception {
+        String source = publisherSource();
+        assertTrue(source.contains("refreshNodes(nextRoot, true);"));
+
+        int publishStart = source.indexOf("void publish(Parent nextRoot,");
+        int publishEnd = source.indexOf("/// Publishes one test frame", publishStart);
+        assertTrue(publishStart >= 0 && publishEnd > publishStart);
+        String publishBody = source.substring(publishStart, publishEnd);
+        assertTrue(publishBody.contains("refreshNodes(nextRoot, false);"));
+
+        int refreshStart = source.indexOf(
+                "private void refreshNodes(Parent activeRoot, boolean forceCss)");
+        int refreshEnd = source.indexOf("/// Recursively discovers", refreshStart);
+        assertTrue(refreshStart >= 0 && refreshEnd > refreshStart);
+        String refreshBody = source.substring(refreshStart, refreshEnd);
+        assertTrue(refreshBody.contains("if (forceCss)"));
+        assertTrue(refreshBody.contains("activeRoot.applyCss();"));
     }
 
     /// Verifies that OpenPCL theme 42 survives persistence and service reinitialization.
@@ -372,6 +976,60 @@ final class OceanSpecialThemeFrameRateTest {
         assertEquals(expected.getOpacity(), actual.getOpacity(), tolerance);
     }
 
+    /// Compares every rendered field of two linear-gradient Paints.
+    private static void assertLinearGradientEquals(Paint expectedPaint, Paint actualPaint) {
+        assertTrue(expectedPaint instanceof LinearGradient, "expected CSS did not resolve a linear gradient");
+        assertTrue(actualPaint instanceof LinearGradient, "animated CSS did not retain a linear gradient");
+        LinearGradient expected = (LinearGradient) expectedPaint;
+        LinearGradient actual = (LinearGradient) actualPaint;
+        assertEquals(expected.getStartX(), actual.getStartX());
+        assertEquals(expected.getStartY(), actual.getStartY());
+        assertEquals(expected.getEndX(), actual.getEndX());
+        assertEquals(expected.getEndY(), actual.getEndY());
+        assertEquals(expected.isProportional(), actual.isProportional());
+        assertEquals(expected.getCycleMethod(), actual.getCycleMethod());
+        assertEquals(expected.getStops().size(), actual.getStops().size());
+        for (int index = 0; index < expected.getStops().size(); index++) {
+            assertEquals(expected.getStops().get(index).getOffset(), actual.getStops().get(index).getOffset());
+            assertColorClose(
+                    expected.getStops().get(index).getColor(), actual.getStops().get(index).getColor());
+        }
+    }
+
+    /// Compares the color and geometry of two CSS-resolved drop shadows.
+    private static void assertDropShadowEquals(javafx.scene.effect.Effect expectedEffect,
+                                               javafx.scene.effect.Effect actualEffect) {
+        assertTrue(expectedEffect instanceof DropShadow, "expected CSS did not resolve a drop shadow");
+        assertTrue(actualEffect instanceof DropShadow, "animated CSS did not retain a drop shadow");
+        DropShadow expected = (DropShadow) expectedEffect;
+        DropShadow actual = (DropShadow) actualEffect;
+        assertEquals(expected.getBlurType(), actual.getBlurType());
+        assertEquals(expected.getRadius(), actual.getRadius());
+        assertEquals(expected.getSpread(), actual.getSpread());
+        assertEquals(expected.getOffsetX(), actual.getOffsetX());
+        assertEquals(expected.getOffsetY(), actual.getOffsetY());
+        assertColorClose(expected.getColor(), actual.getColor());
+    }
+
+    /// Returns the first background fill used by one test surface.
+    private static Paint firstBackgroundPaint(Region region) {
+        assertFalse(region.getBackground().getFills().isEmpty(), "test surface has no background fill");
+        return region.getBackground().getFills().get(0).getFill();
+    }
+
+    /// Returns the top stroke Paint from the first border used by one test surface.
+    private static Paint firstBorderPaint(Region region) {
+        assertFalse(region.getBorder().getStrokes().isEmpty(), "test surface has no border stroke");
+        return region.getBorder().getStrokes().get(0).getTopStroke();
+    }
+
+    /// Creates one Region whose first background fill is resolved from the supplied CSS Paint expression.
+    private static Region derivedSurface(String paintExpression) {
+        Region region = new Region();
+        region.setStyle("-fx-background-color: " + paintExpression + ";");
+        return region;
+    }
+
     /// Returns the complete CSS rule containing the requested selector.
     private static String ruleContaining(String css, String selector) {
         int selectorStart = css.indexOf(selector);
@@ -386,6 +1044,12 @@ final class OceanSpecialThemeFrameRateTest {
     private static String serviceSource() throws Exception {
         return Files.readString(Path.of("src", "main", "java", "dev", "hmclce",
                 "oceantheme", "OceanThemeService.java"));
+    }
+
+    /// Reads the dynamic-publisher source used by hot-path implementation assertions.
+    private static String publisherSource() throws Exception {
+        return Files.readString(Path.of("src", "main", "java", "dev", "hmclce",
+                "oceantheme", "OceanDynamicPalettePublisher.java"));
     }
 
     /// Reads the Ocean stylesheet used by gradient-consumer assertions.

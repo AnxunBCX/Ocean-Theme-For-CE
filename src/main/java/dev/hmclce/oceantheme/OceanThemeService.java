@@ -99,6 +99,10 @@ final class OceanThemeService {
     @Nullable
     private static volatile Timeline specialThemeTimeline;
 
+    /// Direct Paint publisher paired with the active special-theme Timeline.
+    @Nullable
+    private static volatile OceanDynamicPalettePublisher specialThemePublisher;
+
     /// Whether lifecycle-owned palette publication and animations may run.
     private static volatile boolean lifecycleActive;
 
@@ -132,6 +136,9 @@ final class OceanThemeService {
     /// Inactive-generation restoration queued on JavaFX, or `null` when none is pending.
     @Nullable
     private static PendingPaletteRestore pendingPaletteRestore;
+
+    /// Direct Paint publisher used only by isolated JavaFX behavior tests.
+    private static @Nullable OceanDynamicPalettePublisher testDynamicPalettePublisher;
 
     /// Prevents construction of the static theme service.
     private OceanThemeService() {
@@ -417,6 +424,13 @@ final class OceanThemeService {
             PublishedPalette palette = publishedPalette(light, darkMode);
             Parent root = decorator.getRoot();
 
+            OceanDynamicPalettePublisher publisher = specialThemePublisher;
+            if (themeId == OpenPclThemeEngine.RAINBOW_THEME_ID
+                    && publisher != null
+                    && !publisher.usesBaseline(palette)) {
+                stopSpecialEffects();
+            }
+
             OceanThemeInstaller.updateBrightnessClass(decorator, darkMode);
             OceanThemeInstaller.addStyleClass(root, THEME_CLASS_PREFIX + light.themeId());
             for (String style : List.copyOf(root.getStyleClass())) {
@@ -548,6 +562,34 @@ final class OceanThemeService {
         return List.copyOf(renderable);
     }
 
+    /// Captures one test scene graph against the CSS palette currently published on its root.
+    static void refreshAnimatedTreeForTest(Parent root,
+                                           OpenPclThemeEngine.Palette baseline,
+                                           boolean dark) {
+        restoreAnimatedTreeForTest();
+        OceanDynamicPalettePublisher publisher =
+                new OceanDynamicPalettePublisher(publishedPalette(baseline, dark));
+        publisher.capture(root);
+        testDynamicPalettePublisher = publisher;
+    }
+
+    /// Publishes one resolved test palette without rewriting the captured root style.
+    static void applyAnimatedTreeForTest(OpenPclThemeEngine.Palette light, boolean dark) {
+        OceanDynamicPalettePublisher publisher = testDynamicPalettePublisher;
+        if (publisher != null) {
+            publisher.publishCaptured(publishedPalette(light, dark));
+        }
+    }
+
+    /// Restores every direct Paint property owned by the current test publisher.
+    static void restoreAnimatedTreeForTest() {
+        OceanDynamicPalettePublisher publisher = testDynamicPalettePublisher;
+        testDynamicPalettePublisher = null;
+        if (publisher != null) {
+            publisher.stop();
+        }
+    }
+
     /// Interpolates one color at an offset from an ordered stop list.
     private static Color interpolatedColorAt(
             @Unmodifiable List<OpenPclThemeEngine.ColorStop> stops,
@@ -674,14 +716,24 @@ final class OceanThemeService {
     /// Safely stops and releases the special-theme Timeline without resetting rainbow state.
     static void stopSpecialEffects() {
         @Nullable Timeline timeline;
+        @Nullable OceanDynamicPalettePublisher publisher;
         synchronized (LIFECYCLE_LOCK) {
             timeline = specialThemeTimeline;
             specialThemeTimeline = null;
+            publisher = specialThemePublisher;
+            specialThemePublisher = null;
         }
-        if (timeline == null) {
+        if (timeline == null && publisher == null) {
             return;
         }
-        runOnFxThread(timeline::stop);
+        runOnFxThread(() -> {
+            if (timeline != null) {
+                timeline.stop();
+            }
+            if (publisher != null) {
+                publisher.stop();
+            }
+        });
     }
 
     /// Disables lifecycle-owned publication and releases previews and theme animations.
@@ -782,24 +834,46 @@ final class OceanThemeService {
                     return;
                 }
                 Timeline timeline = new Timeline();
+                PublishedPalette baseline = publishedPalette(
+                        OpenPclThemeEngine.calculate(currentRequest()), darkMode);
+                OceanDynamicPalettePublisher publisher = new OceanDynamicPalettePublisher(baseline);
                 timeline.getKeyFrames().add(new KeyFrame(
                         Duration.millis(OpenPclThemeEngine.RAINBOW_INTERVAL_MILLIS), event -> {
-                    synchronized (LIFECYCLE_LOCK) {
-                        if (!isActiveGenerationLocked(generation)
-                                || specialThemeTimeline != timeline
-                                || themeId != OpenPclThemeEngine.RAINBOW_THEME_ID
-                                || temporaryPaletteOwnedByLocked(generation)) {
-                            return;
-                        }
-                        rainbowHue = OpenPclThemeEngine.advanceRainbowHue(rainbowHue, rainbowStep);
-                    }
-                    applyNow(generation);
+                    publishRainbowFrame(generation, timeline, publisher);
                 }));
                 timeline.setCycleCount(Animation.INDEFINITE);
                 specialThemeTimeline = timeline;
+                specialThemePublisher = publisher;
                 timeline.play();
             }
         });
+    }
+
+    /// Publishes one rainbow frame directly to cached JavaFX Paint properties.
+    private static void publishRainbowFrame(
+            long generation,
+            Timeline timeline,
+            OceanDynamicPalettePublisher publisher) {
+        synchronized (LIFECYCLE_LOCK) {
+            if (!isActiveGenerationLocked(generation)
+                    || specialThemeTimeline != timeline
+                    || specialThemePublisher != publisher
+                    || themeId != OpenPclThemeEngine.RAINBOW_THEME_ID
+                    || temporaryPaletteOwnedByLocked(generation)
+                    || !OceanThemeInstaller.isOceanMode()) {
+                return;
+            }
+            @Nullable Decorator decorator = currentDecorator();
+            if (decorator == null) {
+                return;
+            }
+            rainbowHue = OpenPclThemeEngine.advanceRainbowHue(rainbowHue, rainbowStep);
+            OpenPclThemeEngine.Palette light = OpenPclThemeEngine.calculate(currentRequest());
+            publisher.publish(
+                    decorator.getRoot(),
+                    publishedPalette(light, darkMode),
+                    System.nanoTime());
+        }
     }
 
     /// Returns the currently visible lifecycle generation token.
@@ -1092,7 +1166,7 @@ final class OceanThemeService {
 
     /// Adapts resolved palette fields for CSS publication without theme color calculations.
     @NotNullByDefault
-    private record PublishedPalette(
+    record PublishedPalette(
             /// Ordered Color1 through Color8 values.
             @Unmodifiable List<Color> colors,
             /// Primary accent.
@@ -1124,7 +1198,7 @@ final class OceanThemeService {
             /// OpenPCL title-image opacity.
             double titleImageOpacity) {
         /// Defensively copies all published lists.
-        private PublishedPalette {
+        PublishedPalette {
             colors = List.copyOf(colors);
             titleStops = List.copyOf(titleStops);
             pageStops = List.copyOf(pageStops);
