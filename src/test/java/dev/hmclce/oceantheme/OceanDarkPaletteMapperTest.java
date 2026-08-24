@@ -113,6 +113,21 @@ final class OceanDarkPaletteMapperTest {
         ), themeFive.titleStops());
     }
 
+    /// Verifies custom title delta survives dark mapping through the resolved source-stop hues.
+    @Test
+    void customTitleStopsRetainResolvedHueStructure() {
+        OpenPclThemeEngine.Palette light = OpenPclThemeEngine.calculate(
+                new OpenPclThemeEngine.Request(14, 300, 45, 37, 120, 0));
+
+        OceanDarkPaletteMapper.Palette dark = OceanDarkPaletteMapper.map(light);
+
+        assertEquals(List.of(
+                stop(0, 270, 45, 25),
+                stop(0.5, 300, 45, 22),
+                stop(1, 330, 45, 25)
+        ), dark.titleStops());
+    }
+
     /// Verifies the rainbow title retains four offsets and symmetric hue travel at dark lightness.
     @Test
     void rainbowTitleStopsRetainFourStopHueStructure() {
