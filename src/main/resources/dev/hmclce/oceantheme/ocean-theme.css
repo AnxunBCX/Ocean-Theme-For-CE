@@ -2592,6 +2592,29 @@
     -fx-background-color: -ocean-color-6;
 }
 
+.ocean-theme-root .ocean-warning-notice {
+    -fx-background-color: #FDF1D8;
+    -fx-background-radius: 2px;
+    -fx-border-color: transparent transparent transparent #C1840A;
+    -fx-border-radius: 2px;
+    -fx-border-width: 0 0 0 3px;
+    -fx-padding: 9px 12px;
+    -fx-text-fill: #C1840A;
+}
+
+.ocean-theme-root .ocean-warning-notice .text {
+    -fx-fill: #C1840A;
+}
+
+.ocean-theme-root.ocean-dark .ocean-warning-notice {
+    -fx-background-color: #573C05;
+    -fx-text-fill: #F6C35D;
+}
+
+.ocean-theme-root.ocean-dark .ocean-warning-notice .text {
+    -fx-fill: #F6C35D;
+}
+
 .ocean-theme-root .ocean-ce-announcement-error {
     -fx-background-color: rgba(190, 58, 58, 0.15);
     -fx-border-color: transparent transparent transparent #d45b5b;

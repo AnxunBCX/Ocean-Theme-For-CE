@@ -62,4 +62,15 @@ final class OceanCaveMessagesTest {
 
         assertFalse(messages.messages().isEmpty());
     }
+
+    @Test
+    void attributesThePclCaveMessageToPcl() throws IOException {
+        try (InputStream resource = OceanCaveMessagesTest.class.getResourceAsStream("data/cave-messages.txt")) {
+            assertTrue(resource != null, "Missing bundled cave messages");
+            String messages = new String(resource.readAllBytes(), StandardCharsets.UTF_8);
+
+            assertTrue(messages.contains("PCL 的蓝色图标是用硫酸铜染色的！"));
+            assertFalse(messages.contains("Ocean Theme 的蓝色图标是用硫酸铜染色的！"));
+        }
+    }
 }
