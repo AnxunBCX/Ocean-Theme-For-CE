@@ -40,6 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /// Verifies plugin lifecycle ownership of theme animation and title-image publication state.
@@ -494,6 +495,174 @@ final class OceanThemeLifecycleTest {
         });
     }
 
+    /// Verifies repeated plugin stops retain the first queued persistent restoration.
+    @Test
+    void repeatedDisableAndUnloadPreserveQueuedRestore(@TempDir Path dataDirectory)
+            throws InterruptedException {
+        OceanThemePlugin plugin = activatePlugin(dataDirectory);
+        AtomicReference<@Nullable Decorator> decorator = new AtomicReference<>();
+        AtomicReference<@Nullable String> persistentStyle = new AtomicReference<>();
+        FxTestSupport.onFxThread(() -> {
+            Decorator current = createDecoratorWithTitleImage();
+            OceanThemeService.applyTheme(42);
+            OceanThemeService.applyToDecorator(current);
+            persistentStyle.set(current.getRoot().getStyle());
+            OceanThemeService.previewWhiteoutPalette();
+            assertNull(titleImage(current).getImage());
+            decorator.set(current);
+        });
+
+        CountDownLatch fxBlocked = new CountDownLatch(1);
+        CountDownLatch releaseFx = new CountDownLatch(1);
+        blockFxQueue(fxBlocked, releaseFx);
+        try {
+            assertTrue(fxBlocked.await(10, TimeUnit.SECONDS), "JavaFX queue was not blocked");
+            plugin.onDisable();
+            plugin.onUnload();
+        } finally {
+            releaseFx.countDown();
+        }
+
+        FxTestSupport.onFxThread(() -> {
+            Decorator current = Objects.requireNonNull(decorator.get());
+            assertEquals(persistentStyle.get(), current.getRoot().getStyle());
+            assertTrue(titleImageUrl(current).endsWith("/themes/42.png"));
+            assertNull(currentTimeline());
+            assertFalse(temporaryPaletteActive());
+        });
+    }
+
+    /// Verifies temporary publication and lifecycle deactivation cannot interleave inside root publication.
+    @Test
+    void temporaryPublicationIsAtomicWithDeactivate(@TempDir Path dataDirectory)
+            throws InterruptedException {
+        activatePlugin(dataDirectory);
+        AtomicReference<@Nullable Decorator> decorator = new AtomicReference<>();
+        AtomicReference<@Nullable String> persistentStyle = new AtomicReference<>();
+        CountDownLatch publicationEntered = new CountDownLatch(1);
+        CountDownLatch releasePublication = new CountDownLatch(1);
+        FxTestSupport.onFxThread(() -> {
+            Decorator current = createDecoratorWithTitleImage();
+            OceanThemeService.applyTheme(42);
+            OceanThemeService.applyToDecorator(current);
+            persistentStyle.set(current.getRoot().getStyle());
+            AtomicBoolean intercept = new AtomicBoolean(true);
+            current.getRoot().styleProperty().addListener((observable, oldStyle, newStyle) -> {
+                if (intercept.compareAndSet(true, false)) {
+                    publicationEntered.countDown();
+                    awaitPublicationRelease(releasePublication);
+                }
+            });
+            decorator.set(current);
+        });
+
+        OceanThemeService.previewWhiteoutPalette();
+        assertTrue(publicationEntered.await(10, TimeUnit.SECONDS), "temporary publication did not enter setStyle");
+        AtomicReference<@Nullable Throwable> stopFailure = new AtomicReference<>();
+        Thread stopThread = new Thread(() -> {
+            try {
+                OceanThemeService.stopAnimations();
+            } catch (Throwable throwable) {
+                stopFailure.set(throwable);
+            }
+        }, "ocean-test-deactivate");
+        stopThread.start();
+        try {
+            awaitBlockedOrTerminated(stopThread);
+        } finally {
+            releasePublication.countDown();
+        }
+        joinLifecycleThread(stopThread);
+        assertNull(stopFailure.get());
+
+        FxTestSupport.onFxThread(() -> {
+            Decorator current = Objects.requireNonNull(decorator.get());
+            assertEquals(persistentStyle.get(), current.getRoot().getStyle(),
+                    "deactivation missed a temporary palette published across its ownership check");
+            assertTrue(titleImageUrl(current).endsWith("/themes/42.png"));
+            assertNull(currentTimeline());
+        });
+    }
+
+    /// Verifies a lifecycle activation cannot complete in the middle of inactive restore publication.
+    @Test
+    void restorePublicationIsAtomicWithActivate(@TempDir Path dataDirectory)
+            throws InterruptedException {
+        activatePlugin(dataDirectory);
+        AtomicReference<@Nullable Decorator> decorator = new AtomicReference<>();
+        CountDownLatch restoreEntered = new CountDownLatch(1);
+        CountDownLatch releaseRestore = new CountDownLatch(1);
+        FxTestSupport.onFxThread(() -> {
+            Decorator current = createDecoratorWithTitleImage();
+            OceanThemeService.applyTheme(42);
+            OceanThemeService.applyToDecorator(current);
+            OceanThemeService.previewWhiteoutPalette();
+            assertNull(titleImage(current).getImage());
+            AtomicBoolean intercept = new AtomicBoolean(true);
+            current.getRoot().styleProperty().addListener((observable, oldStyle, newStyle) -> {
+                if (intercept.compareAndSet(true, false)) {
+                    restoreEntered.countDown();
+                    awaitPublicationRelease(releaseRestore);
+                }
+            });
+            decorator.set(current);
+        });
+
+        OceanThemeService.stopAnimations();
+        assertTrue(restoreEntered.await(10, TimeUnit.SECONDS), "persistent restore did not enter setStyle");
+        AtomicReference<@Nullable Throwable> activateFailure = new AtomicReference<>();
+        Thread activateThread = new Thread(() -> {
+            try {
+                OceanThemeService.activate();
+            } catch (Throwable throwable) {
+                activateFailure.set(throwable);
+            }
+        }, "ocean-test-activate");
+        activateThread.start();
+        Thread.State contenderState;
+        try {
+            contenderState = awaitBlockedOrTerminated(activateThread);
+        } finally {
+            releaseRestore.countDown();
+        }
+        joinLifecycleThread(activateThread);
+
+        assertEquals(Thread.State.BLOCKED, contenderState,
+                "activation completed while the previous generation was still publishing its restore");
+        assertNull(activateFailure.get());
+        FxTestSupport.onFxThread(() -> {
+            Decorator current = Objects.requireNonNull(decorator.get());
+            assertTrue(titleImageUrl(current).endsWith("/themes/42.png"));
+            assertNull(currentTimeline());
+        });
+    }
+
+    /// Verifies repeated activation retains the current generation and its running Timeline ownership.
+    @Test
+    void repeatedActivateKeepsCurrentTimelineGeneration(@TempDir Path dataDirectory)
+            throws InterruptedException {
+        activatePlugin(dataDirectory);
+
+        FxTestSupport.onFxThread(() -> {
+            Decorator decorator = createDecoratorWithTitleImage();
+            OceanThemeService.applyTheme(OpenPclThemeEngine.RAINBOW_THEME_ID);
+            OceanThemeService.applyToDecorator(decorator);
+            Timeline timeline = Objects.requireNonNull(currentTimeline());
+            int initialHue = rainbowHue();
+
+            long firstRepeatedGeneration = OceanThemeService.activate();
+            long secondRepeatedGeneration = OceanThemeService.activate();
+
+            assertEquals(firstRepeatedGeneration, secondRepeatedGeneration);
+            assertSame(timeline, currentTimeline());
+            Objects.requireNonNull(timeline.getKeyFrames().get(0).getOnFinished())
+                    .handle(new ActionEvent());
+            assertNotEquals(initialHue, rainbowHue(),
+                    "the retained Timeline must still own the active lifecycle generation");
+            assertEquals(Animation.Status.RUNNING, timeline.getStatus());
+        });
+    }
+
     /// Initializes both services, enables the plugin, and drains its initial apply task.
     private static OceanThemePlugin activatePlugin(Path dataDirectory) throws InterruptedException {
         FxTestSupport.onFxThread(() -> {
@@ -694,6 +863,37 @@ final class OceanThemeLifecycleTest {
                 throw new IllegalStateException("JavaFX queue blocker was interrupted", exception);
             }
         });
+    }
+
+    /// Waits inside a synchronous style listener until the test releases publication.
+    private static void awaitPublicationRelease(CountDownLatch release) {
+        try {
+            if (!release.await(10, TimeUnit.SECONDS)) {
+                throw new IllegalStateException("test did not release palette publication");
+            }
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("palette publication was interrupted", exception);
+        }
+    }
+
+    /// Waits without sleeping until a lifecycle contender reaches the lock or finishes without one.
+    private static Thread.State awaitBlockedOrTerminated(Thread thread) {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+        while (System.nanoTime() < deadline) {
+            Thread.State state = thread.getState();
+            if (state == Thread.State.BLOCKED || state == Thread.State.TERMINATED) {
+                return state;
+            }
+            Thread.onSpinWait();
+        }
+        throw new AssertionError("lifecycle contender did not reach a deterministic state");
+    }
+
+    /// Joins one lifecycle contender and verifies it did not remain blocked after publication release.
+    private static void joinLifecycleThread(Thread thread) throws InterruptedException {
+        thread.join(TimeUnit.SECONDS.toMillis(10));
+        assertFalse(thread.isAlive(), "lifecycle contender did not finish after publication release");
     }
 
     /// Invokes the real private synchronization path so its queued JavaFX task can be controlled.

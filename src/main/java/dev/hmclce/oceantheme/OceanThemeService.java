@@ -102,8 +102,14 @@ final class OceanThemeService {
     /// Whether lifecycle-owned palette publication and animations may run.
     private static volatile boolean lifecycleActive;
 
+    /// Serializes lifecycle identity, temporary ownership, and decorator palette publication.
+    private static final Object LIFECYCLE_LOCK = new Object();
+
     /// Monotonic identity separating callbacks queued by different plugin activations.
     private static final AtomicLong LIFECYCLE_GENERATION = new AtomicLong();
+
+    /// Sentinel used when no lifecycle generation owns temporary publication.
+    private static final long NO_GENERATION = -1L;
 
     /// Process-level rainbow hue retained across timeline stops.
     private static int rainbowHue;
@@ -117,8 +123,15 @@ final class OceanThemeService {
     /// Whether a non-persisted preview currently owns the published CSS palette.
     private static volatile boolean temporaryPaletteActive;
 
-    /// Whether a temporary palette has reached the current decorator during this ownership period.
-    private static volatile boolean temporaryPalettePublished;
+    /// Lifecycle generation that currently owns temporary palette requests.
+    private static long temporaryPaletteGeneration = NO_GENERATION;
+
+    /// Lifecycle generation whose temporary palette has reached the decorator root.
+    private static long temporaryPalettePublishedGeneration = NO_GENERATION;
+
+    /// Inactive-generation restoration queued on JavaFX, or `null` when none is pending.
+    @Nullable
+    private static PendingPaletteRestore pendingPaletteRestore;
 
     /// Prevents construction of the static theme service.
     private OceanThemeService() {
@@ -127,8 +140,6 @@ final class OceanThemeService {
     /// Initializes persisted state for one plugin data directory.
     static void initialize(Path directory) {
         deactivate(false);
-        temporaryPaletteActive = false;
-        temporaryPalettePublished = false;
         stateFile = directory.resolve(FILE_NAME);
         resetState();
         try {
@@ -238,20 +249,27 @@ final class OceanThemeService {
         themeId = 14;
         autoApply = true;
         runOnFxThread(() -> {
-            if (!isActiveGeneration(generation) || customPreviewDelay != null) {
-                return;
-            }
-            PauseTransition delay = new PauseTransition(CUSTOM_PREVIEW_DELAY);
-            customPreviewDelay = delay;
-            delay.setOnFinished(event -> {
-                if (customPreviewDelay == delay) {
-                    customPreviewDelay = null;
-                    if (isActiveGeneration(generation)) {
+            synchronized (LIFECYCLE_LOCK) {
+                if (!isActiveGenerationLocked(generation) || customPreviewDelay != null) {
+                    return;
+                }
+                PauseTransition delay = new PauseTransition(CUSTOM_PREVIEW_DELAY);
+                customPreviewDelay = delay;
+                delay.setOnFinished(event -> {
+                    boolean applyPreview;
+                    synchronized (LIFECYCLE_LOCK) {
+                        applyPreview = customPreviewDelay == delay
+                                && isActiveGenerationLocked(generation);
+                        if (customPreviewDelay == delay) {
+                            customPreviewDelay = null;
+                        }
+                    }
+                    if (applyPreview) {
                         applyNow(generation);
                     }
-                }
-            });
-            delay.play();
+                });
+                delay.play();
+            }
         });
     }
 
@@ -296,34 +314,42 @@ final class OceanThemeService {
 
     /// Publishes one temporary palette on the JavaFX application thread.
     private static void applyTemporaryPalette(PublishedPalette palette, long generation) {
-        if (!isActiveGeneration(generation)) {
-            return;
-        }
         if (!OceanThemeInstaller.isOceanMode()) {
             stopSpecialEffects();
             return;
         }
-        temporaryPaletteActive = true;
-        stopSpecialEffects();
-        runOnFxThread(() -> {
-            if (!isActiveGeneration(generation)
-                    || !temporaryPaletteActive
-                    || !OceanThemeInstaller.isOceanMode()) {
+        synchronized (LIFECYCLE_LOCK) {
+            if (!isActiveGenerationLocked(generation)) {
                 return;
             }
-            @Nullable Decorator decorator = currentDecorator();
-            if (decorator != null && isActiveGeneration(generation)) {
-                publishPalette(decorator, palette);
-                temporaryPalettePublished = true;
+            temporaryPaletteActive = true;
+            temporaryPaletteGeneration = generation;
+            stopSpecialEffects();
+        }
+        runOnFxThread(() -> {
+            synchronized (LIFECYCLE_LOCK) {
+                if (!isActiveGenerationLocked(generation)
+                        || !temporaryPaletteOwnedByLocked(generation)
+                        || !OceanThemeInstaller.isOceanMode()) {
+                    return;
+                }
+                @Nullable Decorator decorator = currentDecorator();
+                if (decorator != null) {
+                    publishPalette(decorator, palette);
+                    temporaryPalettePublishedGeneration = generation;
+                }
             }
         });
     }
 
     /// Restores the persisted selection after a temporary palette preview.
     static void restoreSelectedPalette() {
-        temporaryPaletteActive = false;
-        temporaryPalettePublished = false;
-        applyNow();
+        long generation;
+        synchronized (LIFECYCLE_LOCK) {
+            generation = currentLifecycleGeneration();
+            clearTemporaryPaletteLocked();
+        }
+        applyNow(generation);
     }
 
     /// Republishes the current theme when Ocean mode is active.
@@ -375,43 +401,39 @@ final class OceanThemeService {
 
     /// Publishes to one decorator only while the captured lifecycle generation remains active.
     private static void applyToDecorator(Decorator decorator, long generation) {
-        if (!isActiveGeneration(generation)) {
-            return;
-        }
-        if (!OceanThemeInstaller.isOceanMode()
-                || temporaryPaletteActive) {
-            stopSpecialEffects();
-            return;
-        }
-        if (themeId == OpenPclThemeEngine.RAINBOW_THEME_ID) {
-            initializeRainbowOnce();
-        }
-        OpenPclThemeEngine.Palette light = OpenPclThemeEngine.calculate(currentRequest());
-        PublishedPalette palette = publishedPalette(light, darkMode);
-        if (!isActiveGeneration(generation)) {
-            return;
-        }
-        Parent root = decorator.getRoot();
-
-        OceanThemeInstaller.updateBrightnessClass(decorator, darkMode);
-        OceanThemeInstaller.addStyleClass(root, THEME_CLASS_PREFIX + light.themeId());
-        for (String style : List.copyOf(root.getStyleClass())) {
-            if (style.startsWith(THEME_CLASS_PREFIX)
-                    && !style.equals(THEME_CLASS_PREFIX + light.themeId())
-                    && !style.equals(PALETTE_ACTIVE_CLASS)) {
-                root.getStyleClass().remove(style);
+        synchronized (LIFECYCLE_LOCK) {
+            if (!isActiveGenerationLocked(generation)) {
+                return;
             }
-        }
-        OceanThemeInstaller.addStyleClass(root, PALETTE_ACTIVE_CLASS);
+            if (!OceanThemeInstaller.isOceanMode()
+                    || temporaryPaletteOwnedByLocked(generation)) {
+                stopSpecialEffects();
+                return;
+            }
+            if (themeId == OpenPclThemeEngine.RAINBOW_THEME_ID) {
+                initializeRainbowOnce();
+            }
+            OpenPclThemeEngine.Palette light = OpenPclThemeEngine.calculate(currentRequest());
+            PublishedPalette palette = publishedPalette(light, darkMode);
+            Parent root = decorator.getRoot();
 
-        if (!isActiveGeneration(generation)) {
-            return;
+            OceanThemeInstaller.updateBrightnessClass(decorator, darkMode);
+            OceanThemeInstaller.addStyleClass(root, THEME_CLASS_PREFIX + light.themeId());
+            for (String style : List.copyOf(root.getStyleClass())) {
+                if (style.startsWith(THEME_CLASS_PREFIX)
+                        && !style.equals(THEME_CLASS_PREFIX + light.themeId())
+                        && !style.equals(PALETTE_ACTIVE_CLASS)) {
+                    root.getStyleClass().remove(style);
+                }
+            }
+            OceanThemeInstaller.addStyleClass(root, PALETTE_ACTIVE_CLASS);
+
+            publishPalette(decorator, palette);
+            synchronizeSpecialEffects(generation);
         }
-        publishPalette(decorator, palette);
-        synchronizeSpecialEffects(generation);
     }
 
-    /// Publishes CSS and title-image metadata as one decorator-local palette state change.
+    /// Publishes CSS and title-image metadata as one decorator-local state change under the lifecycle lock.
     private static void publishPalette(Decorator decorator, PublishedPalette palette) {
         applyPaletteStyle(decorator, palette);
         Parent root = decorator.getRoot();
@@ -651,8 +673,11 @@ final class OceanThemeService {
 
     /// Safely stops and releases the special-theme Timeline without resetting rainbow state.
     static void stopSpecialEffects() {
-        @Nullable Timeline timeline = specialThemeTimeline;
-        specialThemeTimeline = null;
+        @Nullable Timeline timeline;
+        synchronized (LIFECYCLE_LOCK) {
+            timeline = specialThemeTimeline;
+            specialThemeTimeline = null;
+        }
         if (timeline == null) {
             return;
         }
@@ -666,41 +691,63 @@ final class OceanThemeService {
 
     /// Invalidates lifecycle work and optionally restores a temporary publication without reactivating effects.
     private static void deactivate(boolean restorePublishedPalette) {
-        lifecycleActive = false;
-        long generation = LIFECYCLE_GENERATION.incrementAndGet();
-        @Nullable PublishedPalette persistentPalette = restorePublishedPalette
-                && temporaryPaletteActive
-                && temporaryPalettePublished
-                && OceanThemeInstaller.isOceanMode()
-                ? publishedPalette(OpenPclThemeEngine.calculate(currentRequest()), darkMode)
-                : null;
-        temporaryPaletteActive = false;
-        temporaryPalettePublished = false;
-        stopCustomPreview();
-        stopSpecialEffects();
-        if (persistentPalette != null) {
-            restoreAfterDeactivate(persistentPalette, generation);
+        @Nullable PendingPaletteRestore restoreToSchedule = null;
+        synchronized (LIFECYCLE_LOCK) {
+            if (!restorePublishedPalette || lifecycleActive) {
+                long previousGeneration = currentLifecycleGeneration();
+                lifecycleActive = false;
+                long inactiveGeneration = LIFECYCLE_GENERATION.incrementAndGet();
+                pendingPaletteRestore = null;
+                if (restorePublishedPalette
+                        && temporaryPaletteOwnedByLocked(previousGeneration)
+                        && temporaryPalettePublishedGeneration == previousGeneration
+                        && OceanThemeInstaller.isOceanMode()) {
+                    restoreToSchedule = new PendingPaletteRestore(
+                            inactiveGeneration,
+                            publishedPalette(OpenPclThemeEngine.calculate(currentRequest()), darkMode));
+                    pendingPaletteRestore = restoreToSchedule;
+                }
+                clearTemporaryPaletteLocked();
+            }
+            stopCustomPreview();
+            stopSpecialEffects();
+        }
+        if (restoreToSchedule != null) {
+            restoreAfterDeactivate(restoreToSchedule);
         }
     }
 
     /// Restores persistent CSS and artwork only while the captured inactive generation still owns shutdown.
-    private static void restoreAfterDeactivate(PublishedPalette palette, long generation) {
+    private static void restoreAfterDeactivate(PendingPaletteRestore restore) {
         runOnFxThread(() -> {
-            if (!isInactiveGeneration(generation) || !OceanThemeInstaller.isOceanMode()) {
-                return;
-            }
-            @Nullable Decorator decorator = currentDecorator();
-            if (decorator != null && isInactiveGeneration(generation)) {
-                publishPalette(decorator, palette);
+            synchronized (LIFECYCLE_LOCK) {
+                if (pendingPaletteRestore != restore
+                        || !isInactiveGenerationLocked(restore.generation())
+                        || !OceanThemeInstaller.isOceanMode()) {
+                    return;
+                }
+                @Nullable Decorator decorator = currentDecorator();
+                if (decorator != null) {
+                    publishPalette(decorator, restore.palette());
+                }
+                if (pendingPaletteRestore == restore) {
+                    pendingPaletteRestore = null;
+                }
             }
         });
     }
 
     /// Allows lifecycle-owned publication and returns its new generation token.
     static long activate() {
-        long generation = LIFECYCLE_GENERATION.incrementAndGet();
-        lifecycleActive = true;
-        return generation;
+        synchronized (LIFECYCLE_LOCK) {
+            if (lifecycleActive) {
+                return currentLifecycleGeneration();
+            }
+            pendingPaletteRestore = null;
+            long generation = LIFECYCLE_GENERATION.incrementAndGet();
+            lifecycleActive = true;
+            return generation;
+        }
     }
 
     /// Starts or stops the singleton OpenPCL-cadence rainbow Timeline for current state.
@@ -710,48 +757,48 @@ final class OceanThemeService {
 
     /// Synchronizes theme animation only for the captured lifecycle generation.
     private static void synchronizeSpecialEffects(long generation) {
-        if (!isActiveGeneration(generation)) {
-            return;
-        }
-        if (themeId != OpenPclThemeEngine.RAINBOW_THEME_ID
-                || temporaryPaletteActive
-                || !OceanThemeInstaller.isOceanMode()) {
-            stopSpecialEffects();
-            return;
-        }
-        initializeRainbowOnce();
-        if (specialThemeTimeline != null) {
-            return;
+        synchronized (LIFECYCLE_LOCK) {
+            if (!isActiveGenerationLocked(generation)) {
+                return;
+            }
+            if (themeId != OpenPclThemeEngine.RAINBOW_THEME_ID
+                    || temporaryPaletteOwnedByLocked(generation)
+                    || !OceanThemeInstaller.isOceanMode()) {
+                stopSpecialEffects();
+                return;
+            }
+            initializeRainbowOnce();
+            if (specialThemeTimeline != null) {
+                return;
+            }
         }
         runOnFxThread(() -> {
-            if (!isActiveGeneration(generation)
-                    || specialThemeTimeline != null
-                    || themeId != OpenPclThemeEngine.RAINBOW_THEME_ID
-                    || temporaryPaletteActive
-                    || !OceanThemeInstaller.isOceanMode()) {
-                return;
-            }
-            Timeline timeline = new Timeline();
-            timeline.getKeyFrames().add(new KeyFrame(
-                    Duration.millis(OpenPclThemeEngine.RAINBOW_INTERVAL_MILLIS), event -> {
-                if (!isActiveGeneration(generation)
-                        || specialThemeTimeline != timeline
+            synchronized (LIFECYCLE_LOCK) {
+                if (!isActiveGenerationLocked(generation)
+                        || specialThemeTimeline != null
                         || themeId != OpenPclThemeEngine.RAINBOW_THEME_ID
-                        || temporaryPaletteActive) {
+                        || temporaryPaletteOwnedByLocked(generation)
+                        || !OceanThemeInstaller.isOceanMode()) {
                     return;
                 }
-                rainbowHue = OpenPclThemeEngine.advanceRainbowHue(rainbowHue, rainbowStep);
-                applyNow(generation);
-            }));
-            timeline.setCycleCount(Animation.INDEFINITE);
-            specialThemeTimeline = timeline;
-            if (!isActiveGeneration(generation)) {
-                if (specialThemeTimeline == timeline) {
-                    specialThemeTimeline = null;
-                }
-                return;
+                Timeline timeline = new Timeline();
+                timeline.getKeyFrames().add(new KeyFrame(
+                        Duration.millis(OpenPclThemeEngine.RAINBOW_INTERVAL_MILLIS), event -> {
+                    synchronized (LIFECYCLE_LOCK) {
+                        if (!isActiveGenerationLocked(generation)
+                                || specialThemeTimeline != timeline
+                                || themeId != OpenPclThemeEngine.RAINBOW_THEME_ID
+                                || temporaryPaletteOwnedByLocked(generation)) {
+                            return;
+                        }
+                        rainbowHue = OpenPclThemeEngine.advanceRainbowHue(rainbowHue, rainbowStep);
+                    }
+                    applyNow(generation);
+                }));
+                timeline.setCycleCount(Animation.INDEFINITE);
+                specialThemeTimeline = timeline;
+                timeline.play();
             }
-            timeline.play();
         });
     }
 
@@ -762,16 +809,35 @@ final class OceanThemeService {
 
     /// Reports whether one captured generation still owns lifecycle callbacks.
     static boolean isActiveGeneration(long generation) {
+        synchronized (LIFECYCLE_LOCK) {
+            return isActiveGenerationLocked(generation);
+        }
+    }
+
+    /// Reports active lifecycle ownership while the caller holds the lifecycle lock.
+    private static boolean isActiveGenerationLocked(long generation) {
         return currentLifecycleGeneration() == generation
                 && lifecycleActive
                 && currentLifecycleGeneration() == generation;
     }
 
-    /// Reports whether one captured generation still owns inactive lifecycle cleanup.
-    private static boolean isInactiveGeneration(long generation) {
+    /// Reports inactive lifecycle ownership while the caller holds the lifecycle lock.
+    private static boolean isInactiveGenerationLocked(long generation) {
         return currentLifecycleGeneration() == generation
                 && !lifecycleActive
                 && currentLifecycleGeneration() == generation;
+    }
+
+    /// Reports temporary ownership for one active generation while the caller holds the lifecycle lock.
+    private static boolean temporaryPaletteOwnedByLocked(long generation) {
+        return temporaryPaletteActive && temporaryPaletteGeneration == generation;
+    }
+
+    /// Clears all temporary ownership while the caller holds the lifecycle lock.
+    private static void clearTemporaryPaletteLocked() {
+        temporaryPaletteActive = false;
+        temporaryPaletteGeneration = NO_GENERATION;
+        temporaryPalettePublishedGeneration = NO_GENERATION;
     }
 
     /// Initializes process-level rainbow hue and direction exactly once.
@@ -828,8 +894,11 @@ final class OceanThemeService {
 
     /// Stops and releases a pending custom slider preview.
     private static void stopCustomPreview() {
-        @Nullable PauseTransition preview = customPreviewDelay;
-        customPreviewDelay = null;
+        @Nullable PauseTransition preview;
+        synchronized (LIFECYCLE_LOCK) {
+            preview = customPreviewDelay;
+            customPreviewDelay = null;
+        }
         if (preview != null) {
             runOnFxThread(preview::stop);
         }
@@ -1152,5 +1221,14 @@ final class OceanThemeService {
             int imageId,
             /// OpenPCL title-image opacity.
             double opacity) {
+    }
+
+    /// Immutable persistent-palette snapshot owned by one inactive lifecycle generation.
+    @NotNullByDefault
+    private record PendingPaletteRestore(
+            /// Inactive generation allowed to publish the restoration.
+            long generation,
+            /// Complete persistent palette captured before temporary ownership was cleared.
+            PublishedPalette palette) {
     }
 }
