@@ -2,6 +2,7 @@ package dev.hmclce.oceantheme;
 
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.value.ChangeListener;
+import javafx.collections.ListChangeListener;
 import javafx.css.CssMetaData;
 import javafx.css.StyleOrigin;
 import javafx.css.Styleable;
@@ -88,6 +89,18 @@ final class OceanDynamicPalettePublisher {
     /// Captured palette-colored CSS effects keyed by node identity.
     private final Map<Node, AnimatedEffect> effects = new IdentityHashMap<>();
 
+    /// Parents whose child changes are observed so newly attached pages are colored before display.
+    private final Map<Parent, Boolean> observedParents = new IdentityHashMap<>();
+
+    /// Roots added while one frame transaction owns the scene graph.
+    private final Map<Node, Boolean> pendingAddedRoots = new IdentityHashMap<>();
+
+    /// Roots removed while one frame transaction owns the scene graph.
+    private final Map<Node, Boolean> pendingRemovedRoots = new IdentityHashMap<>();
+
+    /// Shared scene-graph listener that synchronously prepares newly attached content.
+    private final ListChangeListener<Node> childrenListener = this::handleChildrenChanged;
+
     /// Paint mapper for the most recently published rainbow frame.
     private PalettePaintMapper mapper;
 
@@ -96,6 +109,9 @@ final class OceanDynamicPalettePublisher {
 
     /// Earliest monotonic time at which another discovery pass may run.
     private long nextDiscoveryNanos;
+
+    /// Whether one refresh-and-frame transaction currently owns the captured scene graph.
+    private boolean updatingTree;
 
     /// Creates a publisher whose computed CSS templates use the supplied baseline palette.
     OceanDynamicPalettePublisher(OceanThemeService.PublishedPalette baselinePalette) {
@@ -129,7 +145,7 @@ final class OceanDynamicPalettePublisher {
             refreshNodes(nextRoot, false);
             nextDiscoveryNanos = nowNanos + DISCOVERY_INTERVAL_NANOS;
         }
-        applyFrame(nextMapper);
+        updateTree(nextRoot, false, false, true);
     }
 
     /// Publishes one test frame against the currently captured root.
@@ -142,6 +158,10 @@ final class OceanDynamicPalettePublisher {
 
     /// Restores all properties still owned by this publisher and releases the captured root.
     void stop() {
+        for (Parent parent : List.copyOf(observedParents.keySet())) {
+            parent.getChildrenUnmodifiable().removeListener(childrenListener);
+        }
+        observedParents.clear();
         for (AnimatedSurface surface : List.copyOf(surfaces.values())) {
             surface.restore();
         }
@@ -158,6 +178,8 @@ final class OceanDynamicPalettePublisher {
         paintProperties.clear();
         borders.clear();
         effects.clear();
+        pendingAddedRoots.clear();
+        pendingRemovedRoots.clear();
         root = null;
         nextDiscoveryNanos = 0L;
     }
@@ -170,8 +192,35 @@ final class OceanDynamicPalettePublisher {
         effects.values().forEach(effect -> effect.updateMapper(nextMapper));
     }
 
-    /// Refreshes cached properties, forcing CSS only for the initial root and skin capture.
+    /// Refreshes cached properties and publishes the current frame as one non-reentrant transaction.
     private void refreshNodes(Parent activeRoot, boolean forceCss) {
+        updateTree(activeRoot, true, forceCss, true);
+    }
+
+    /// Runs discovery and frame publication to completion before draining nested structural work.
+    private void updateTree(Parent activeRoot,
+                            boolean refreshNodes,
+                            boolean forceCss,
+                            boolean applyAll) {
+        if (updatingTree) {
+            return;
+        }
+        updatingTree = true;
+        try {
+            if (refreshNodes) {
+                refreshNodesOnce(activeRoot, forceCss);
+            }
+            if (applyAll) {
+                applyFrame(mapper);
+            }
+            drainStructuralChanges(activeRoot);
+        } finally {
+            updatingTree = false;
+        }
+    }
+
+    /// Performs one non-reentrant discovery pass and updates structural observation.
+    private void refreshNodesOnce(Parent activeRoot, boolean forceCss) {
         if (forceCss) {
             activeRoot.applyCss();
         }
@@ -195,15 +244,6 @@ final class OceanDynamicPalettePublisher {
                 }
             }
         }
-        surfaceCandidates.keySet().forEach(region -> {
-            if (!surfaces.containsKey(region)) {
-                @Nullable AnimatedSurface captured = AnimatedSurface.capture(region, mapper);
-                if (captured != null) {
-                    surfaces.put(region, captured);
-                }
-            }
-        });
-
         for (ObjectProperty<@Nullable Paint> property : List.copyOf(paintProperties.keySet())) {
             if (!paintCandidates.containsKey(property)) {
                 @Nullable AnimatedPaintProperty removed = paintProperties.remove(property);
@@ -212,16 +252,6 @@ final class OceanDynamicPalettePublisher {
                 }
             }
         }
-        paintCandidates.forEach((property, candidate) -> {
-            if (!paintProperties.containsKey(property)) {
-                @Nullable AnimatedPaintProperty captured =
-                        AnimatedPaintProperty.capture(candidate, property, mapper);
-                if (captured != null) {
-                    paintProperties.put(property, captured);
-                }
-            }
-        });
-
         for (Region region : List.copyOf(borders.keySet())) {
             if (!borderCandidates.containsKey(region)) {
                 @Nullable AnimatedBorder removed = borders.remove(region);
@@ -230,15 +260,6 @@ final class OceanDynamicPalettePublisher {
                 }
             }
         }
-        borderCandidates.keySet().forEach(region -> {
-            if (!borders.containsKey(region)) {
-                @Nullable AnimatedBorder captured = AnimatedBorder.capture(region, mapper);
-                if (captured != null) {
-                    borders.put(region, captured);
-                }
-            }
-        });
-
         for (Node node : List.copyOf(effects.keySet())) {
             if (!effectCandidates.containsKey(node)) {
                 @Nullable AnimatedEffect removed = effects.remove(node);
@@ -247,14 +268,256 @@ final class OceanDynamicPalettePublisher {
                 }
             }
         }
-        effectCandidates.keySet().forEach(node -> {
-            if (!effects.containsKey(node)) {
-                @Nullable AnimatedEffect captured = AnimatedEffect.capture(node, mapper);
-                if (captured != null) {
-                    effects.put(node, captured);
+        captureCandidates(surfaceCandidates, paintCandidates, borderCandidates, effectCandidates);
+        refreshObservedParents(activeRoot);
+    }
+
+    /// Queues changed subtrees and recolors attached additions before JavaFX can render baseline CSS.
+    private void handleChildrenChanged(ListChangeListener.Change<? extends Node> change) {
+        while (change.next()) {
+            for (Node removed : change.getRemoved()) {
+                pendingRemovedRoots.put(removed, Boolean.TRUE);
+            }
+            for (Node added : change.getAddedSubList()) {
+                pendingAddedRoots.put(added, Boolean.TRUE);
+            }
+        }
+        Parent activeRoot = root;
+        if (activeRoot == null) {
+            pendingAddedRoots.clear();
+            pendingRemovedRoots.clear();
+            return;
+        }
+        nextDiscoveryNanos = System.nanoTime() + DISCOVERY_INTERVAL_NANOS;
+        if (updatingTree) {
+            return;
+        }
+        updateTree(activeRoot, false, false, false);
+    }
+
+    /// Drains queued additions and removals until mapped-Paint listeners stop mutating the graph.
+    private void drainStructuralChanges(Parent activeRoot) {
+        while (!pendingAddedRoots.isEmpty() || !pendingRemovedRoots.isEmpty()) {
+            Map<Node, Boolean> addedRoots = new IdentityHashMap<>(pendingAddedRoots);
+            Map<Node, Boolean> removedRoots = new IdentityHashMap<>(pendingRemovedRoots);
+            pendingAddedRoots.clear();
+            pendingRemovedRoots.clear();
+
+            releaseDetachedNodes(activeRoot, removedRoots);
+            for (Node addedRoot : addedRoots.keySet()) {
+                if (!isAttachedToRoot(addedRoot, activeRoot)
+                        || hasQueuedAncestor(addedRoot, addedRoots)) {
+                    continue;
+                }
+                addedRoot.applyCss();
+                CaptureBatch captured = captureSubtree(addedRoot, activeRoot);
+                observeParents(addedRoot);
+                captured.apply(mapper);
+            }
+        }
+    }
+
+    /// Captures dynamic properties from one CSS-resolved attached subtree.
+    private CaptureBatch captureSubtree(Node subtreeRoot, Parent activeRoot) {
+        Map<Region, Boolean> surfaceCandidates = new IdentityHashMap<>();
+        Map<ObjectProperty<@Nullable Paint>, PaintCandidate> paintCandidates = new IdentityHashMap<>();
+        Map<Region, Boolean> borderCandidates = new IdentityHashMap<>();
+        Map<Node, Boolean> effectCandidates = new IdentityHashMap<>();
+        collectNodes(
+                subtreeRoot,
+                surfaceCandidates,
+                paintCandidates,
+                borderCandidates,
+                effectCandidates,
+                protectedByAncestor(subtreeRoot, activeRoot));
+        return captureCandidates(surfaceCandidates, paintCandidates, borderCandidates, effectCandidates);
+    }
+
+    /// Adds previously unseen candidates and returns exactly the properties captured by this pass.
+    private CaptureBatch captureCandidates(
+            Map<Region, Boolean> surfaceCandidates,
+            Map<ObjectProperty<@Nullable Paint>, PaintCandidate> paintCandidates,
+            Map<Region, Boolean> borderCandidates,
+            Map<Node, Boolean> effectCandidates) {
+        CaptureBatch captured = new CaptureBatch();
+        for (Region region : surfaceCandidates.keySet()) {
+            if (!surfaces.containsKey(region)) {
+                @Nullable AnimatedSurface surface = AnimatedSurface.capture(region, mapper);
+                if (surface != null) {
+                    surfaces.put(region, surface);
+                    captured.surfaces.add(surface);
+                }
+            }
+        }
+        paintCandidates.forEach((property, candidate) -> {
+            if (!paintProperties.containsKey(property)) {
+                @Nullable AnimatedPaintProperty paintProperty =
+                        AnimatedPaintProperty.capture(candidate, property, mapper);
+                if (paintProperty != null) {
+                    paintProperties.put(property, paintProperty);
+                    captured.paintProperties.add(paintProperty);
                 }
             }
         });
+        for (Region region : borderCandidates.keySet()) {
+            if (!borders.containsKey(region)) {
+                @Nullable AnimatedBorder border = AnimatedBorder.capture(region, mapper);
+                if (border != null) {
+                    borders.put(region, border);
+                    captured.borders.add(border);
+                }
+            }
+        }
+        for (Node node : effectCandidates.keySet()) {
+            if (!effects.containsKey(node)) {
+                @Nullable AnimatedEffect effect = AnimatedEffect.capture(node, mapper);
+                if (effect != null) {
+                    effects.put(node, effect);
+                    captured.effects.add(effect);
+                }
+            }
+        }
+        return captured;
+    }
+
+    /// Releases listeners and style ownership for nodes no longer reachable from the active root.
+    private void releaseDetachedNodes(Parent activeRoot, Map<Node, Boolean> removedRoots) {
+        Map<Node, Boolean> detachedNodes = new IdentityHashMap<>();
+        for (Node removedRoot : removedRoots.keySet()) {
+            if (!isAttachedToRoot(removedRoot, activeRoot)) {
+                collectSubtreeNodes(removedRoot, detachedNodes);
+            }
+        }
+        if (detachedNodes.isEmpty()) {
+            return;
+        }
+
+        for (Parent parent : List.copyOf(observedParents.keySet())) {
+            if (detachedNodes.containsKey(parent)) {
+                parent.getChildrenUnmodifiable().removeListener(childrenListener);
+                observedParents.remove(parent);
+            }
+        }
+        for (Region region : List.copyOf(surfaces.keySet())) {
+            if (detachedNodes.containsKey(region)) {
+                @Nullable AnimatedSurface removed = surfaces.remove(region);
+                if (removed != null) {
+                    removed.restore();
+                }
+            }
+        }
+        for (ObjectProperty<@Nullable Paint> property : List.copyOf(paintProperties.keySet())) {
+            @Nullable AnimatedPaintProperty animated = paintProperties.get(property);
+            if (animated != null && detachedNodes.containsKey(animated.node())) {
+                paintProperties.remove(property);
+                animated.restore();
+            }
+        }
+        for (Region region : List.copyOf(borders.keySet())) {
+            if (detachedNodes.containsKey(region)) {
+                @Nullable AnimatedBorder removed = borders.remove(region);
+                if (removed != null) {
+                    removed.restore();
+                }
+            }
+        }
+        for (Node node : List.copyOf(effects.keySet())) {
+            if (detachedNodes.containsKey(node)) {
+                @Nullable AnimatedEffect removed = effects.remove(node);
+                if (removed != null) {
+                    removed.restore();
+                }
+            }
+        }
+    }
+
+    /// Observes every Parent in one newly attached subtree.
+    private void observeParents(Node node) {
+        if (!(node instanceof Parent parent)) {
+            return;
+        }
+        if (observedParents.putIfAbsent(parent, Boolean.TRUE) == null) {
+            parent.getChildrenUnmodifiable().addListener(childrenListener);
+        }
+        for (Node child : parent.getChildrenUnmodifiable()) {
+            observeParents(child);
+        }
+    }
+
+    /// Collects node identities from one subtree without inspecting any style metadata.
+    private static void collectSubtreeNodes(Node node, Map<Node, Boolean> nodes) {
+        nodes.put(node, Boolean.TRUE);
+        if (node instanceof Parent parent) {
+            for (Node child : parent.getChildrenUnmodifiable()) {
+                collectSubtreeNodes(child, nodes);
+            }
+        }
+    }
+
+    /// Reports whether one node is currently reachable from the active decorator root.
+    private static boolean isAttachedToRoot(Node node, Parent activeRoot) {
+        @Nullable Node current = node;
+        while (current != null) {
+            if (current == activeRoot) {
+                return true;
+            }
+            current = current.getParent();
+        }
+        return false;
+    }
+
+    /// Reports whether another queued addition already contains this node's complete subtree.
+    private static boolean hasQueuedAncestor(Node node, Map<Node, Boolean> addedRoots) {
+        @Nullable Parent parent = node.getParent();
+        while (parent != null) {
+            if (addedRoots.containsKey(parent)) {
+                return true;
+            }
+            parent = parent.getParent();
+        }
+        return false;
+    }
+
+    /// Reports whether an attached ancestor protects all descendant foreground Paints.
+    private static boolean protectedByAncestor(Node node, Parent activeRoot) {
+        @Nullable Parent parent = node.getParent();
+        while (parent != null) {
+            if (protectsForeground(parent)) {
+                return true;
+            }
+            if (parent == activeRoot) {
+                return false;
+            }
+            parent = parent.getParent();
+        }
+        return false;
+    }
+
+    /// Tracks every live Parent so nested content-host and skin changes are observed immediately.
+    private void refreshObservedParents(Parent activeRoot) {
+        Map<Parent, Boolean> candidates = new IdentityHashMap<>();
+        collectParents(activeRoot, candidates);
+        for (Parent parent : List.copyOf(observedParents.keySet())) {
+            if (!candidates.containsKey(parent)) {
+                parent.getChildrenUnmodifiable().removeListener(childrenListener);
+                observedParents.remove(parent);
+            }
+        }
+        candidates.keySet().forEach(parent -> {
+            if (observedParents.putIfAbsent(parent, Boolean.TRUE) == null) {
+                parent.getChildrenUnmodifiable().addListener(childrenListener);
+            }
+        });
+    }
+
+    /// Collects all Parent nodes reachable from one active decorator root.
+    private static void collectParents(Parent parent, Map<Parent, Boolean> candidates) {
+        candidates.put(parent, Boolean.TRUE);
+        for (Node child : parent.getChildrenUnmodifiable()) {
+            if (child instanceof Parent childParent) {
+                collectParents(childParent, candidates);
+            }
+        }
     }
 
     /// Recursively discovers styleable properties while preserving semantic and contrast-critical subtrees.
@@ -362,30 +625,70 @@ final class OceanDynamicPalettePublisher {
         return false;
     }
 
-    /// Applies one frame only to properties that remain attached to a live scene.
+    /// Applies one frame to every attached property, including pages hidden before a transition reveal.
     private void applyFrame(PalettePaintMapper nextMapper) {
         for (AnimatedSurface surface : surfaces.values()) {
             Region region = surface.region();
-            if (region.getScene() != null && region.isVisible()) {
+            if (region.getScene() != null) {
                 surface.apply(nextMapper);
             }
         }
         for (AnimatedPaintProperty paintProperty : paintProperties.values()) {
             Node node = paintProperty.node();
-            if (node.getScene() != null && node.isVisible()) {
+            if (node.getScene() != null) {
                 paintProperty.apply(nextMapper);
             }
         }
         for (AnimatedBorder border : borders.values()) {
             Region region = border.region();
-            if (region.getScene() != null && region.isVisible()) {
+            if (region.getScene() != null) {
                 border.apply(nextMapper);
             }
         }
         for (AnimatedEffect effect : effects.values()) {
             Node node = effect.node();
-            if (node.getScene() != null && node.isVisible()) {
+            if (node.getScene() != null) {
                 effect.apply(nextMapper);
+            }
+        }
+    }
+
+    /// Holds properties first captured from one changed subtree for targeted frame publication.
+    @NotNullByDefault
+    private static final class CaptureBatch {
+        /// Newly captured Region backgrounds.
+        private final List<AnimatedSurface> surfaces = new ArrayList<>();
+
+        /// Newly captured generic CSS Paint properties.
+        private final List<AnimatedPaintProperty> paintProperties = new ArrayList<>();
+
+        /// Newly captured Region borders.
+        private final List<AnimatedBorder> borders = new ArrayList<>();
+
+        /// Newly captured CSS effects.
+        private final List<AnimatedEffect> effects = new ArrayList<>();
+
+        /// Publishes one frame only to attached properties captured by this subtree pass.
+        private void apply(PalettePaintMapper mapper) {
+            for (AnimatedSurface surface : surfaces) {
+                if (surface.region().getScene() != null) {
+                    surface.apply(mapper);
+                }
+            }
+            for (AnimatedPaintProperty paintProperty : paintProperties) {
+                if (paintProperty.node().getScene() != null) {
+                    paintProperty.apply(mapper);
+                }
+            }
+            for (AnimatedBorder border : borders) {
+                if (border.region().getScene() != null) {
+                    border.apply(mapper);
+                }
+            }
+            for (AnimatedEffect effect : effects) {
+                if (effect.node().getScene() != null) {
+                    effect.apply(mapper);
+                }
             }
         }
     }

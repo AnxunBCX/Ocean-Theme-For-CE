@@ -4,7 +4,9 @@ import com.jfoenix.controls.JFXButton;
 import com.jfoenix.controls.JFXTextField;
 import dev.hmclce.oceantheme.animation.FxTestSupport;
 import javafx.beans.property.SimpleObjectProperty;
+import javafx.css.CssMetaData;
 import javafx.css.PseudoClass;
+import javafx.css.Styleable;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
@@ -18,7 +20,9 @@ import javafx.scene.paint.Color;
 import javafx.scene.paint.LinearGradient;
 import javafx.scene.paint.Paint;
 import org.jetbrains.annotations.NotNullByDefault;
+import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
+import org.jetbrains.annotations.UnmodifiableView;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -28,9 +32,13 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
 import java.util.Properties;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -171,6 +179,146 @@ final class OceanSpecialThemeFrameRateTest {
                         "CSS interaction pulses must not restore a stale palette border");
                 assertEquals(publishedForeground, accentTitle.getTextFill(),
                         "CSS interaction pulses must not restore a stale palette foreground");
+            } finally {
+                OceanThemeService.restoreAnimatedTreeForTest();
+            }
+        });
+    }
+
+    /// Verifies a newly attached page receives the current rainbow frame before its first visible CSS pulse.
+    @Test
+    void mapsNewPageToCurrentRainbowFrameBeforeFirstDisplay() throws InterruptedException {
+        FxTestSupport.onFxThread(() -> {
+            OpenPclThemeEngine.Palette initialPalette = palette(12, 230);
+            OpenPclThemeEngine.Palette currentPalette = palette(12, 40);
+
+            Region previousPage = new Region();
+            previousPage.setStyle("-fx-background-color: -ocean-accent;");
+            StackPane contentHost = new StackPane(previousPage);
+            StackPane root = new StackPane(contentHost);
+            root.setStyle(OceanThemeService.paletteStyle(initialPalette, false));
+            new Scene(root, 320, 180);
+            root.applyCss();
+
+            OceanThemeService.refreshAnimatedTreeForTest(root, initialPalette, false);
+            try {
+                OceanThemeService.applyAnimatedTreeForTest(currentPalette, false);
+
+                Region nextPage = new Region();
+                nextPage.setStyle("-fx-background-color: -ocean-accent;");
+                contentHost.getChildren().setAll(nextPage);
+
+                assertEquals(currentPalette.colors().get(2), firstBackgroundPaint(nextPage),
+                        "a new page must not render the stale root CSS palette before discovery");
+            } finally {
+                OceanThemeService.restoreAnimatedTreeForTest();
+            }
+        });
+    }
+
+    /// Verifies transition-hidden pages are current before they become visible between rainbow ticks.
+    @Test
+    void mapsHiddenNewPageBeforeTransitionReveal() throws InterruptedException {
+        FxTestSupport.onFxThread(() -> {
+            OpenPclThemeEngine.Palette initialPalette = palette(12, 230);
+            OpenPclThemeEngine.Palette currentPalette = palette(12, 40);
+
+            StackPane contentHost = new StackPane(new Region());
+            StackPane root = new StackPane(contentHost);
+            root.setStyle(OceanThemeService.paletteStyle(initialPalette, false));
+            new Scene(root, 320, 180);
+            root.applyCss();
+
+            OceanThemeService.refreshAnimatedTreeForTest(root, initialPalette, false);
+            try {
+                OceanThemeService.applyAnimatedTreeForTest(currentPalette, false);
+
+                Region nextPage = new Region();
+                nextPage.setVisible(false);
+                nextPage.setStyle("-fx-background-color: -ocean-accent;");
+                contentHost.getChildren().setAll(nextPage);
+                nextPage.setVisible(true);
+
+                assertEquals(currentPalette.colors().get(2), firstBackgroundPaint(nextPage),
+                        "a transition-hidden page must not reveal the stale root CSS palette");
+            } finally {
+                OceanThemeService.restoreAnimatedTreeForTest();
+            }
+        });
+    }
+
+    /// Verifies a page attached by a mapped-Paint listener is drained within the same frame transaction.
+    @Test
+    void drainsReentrantPageAttachmentBeforeCompletingCurrentFrame() throws InterruptedException {
+        FxTestSupport.onFxThread(() -> {
+            OpenPclThemeEngine.Palette initialPalette = palette(12, 230);
+            OpenPclThemeEngine.Palette currentPalette = palette(12, 40);
+
+            StackPane paintedHost = new StackPane();
+            for (int index = 0; index < 8; index++) {
+                Region trigger = new Region();
+                trigger.setStyle("-fx-background-color: -ocean-accent;");
+                paintedHost.getChildren().add(trigger);
+            }
+            StackPane contentHost = new StackPane();
+            StackPane root = new StackPane(paintedHost, contentHost);
+            root.setStyle(OceanThemeService.paletteStyle(initialPalette, false));
+            new Scene(root, 320, 180);
+            root.applyCss();
+
+            OceanThemeService.refreshAnimatedTreeForTest(root, initialPalette, false);
+            AtomicBoolean attached = new AtomicBoolean();
+            AtomicReference<@Nullable Region> attachedPage = new AtomicReference<>();
+            for (javafx.scene.Node child : paintedHost.getChildren()) {
+                Region trigger = (Region) child;
+                trigger.backgroundProperty().addListener((observable, oldValue, newValue) -> {
+                    if (attached.compareAndSet(false, true)) {
+                        Region nextPage = new Region();
+                        nextPage.setStyle("-fx-background-color: -ocean-accent;");
+                        attachedPage.set(nextPage);
+                        contentHost.getChildren().add(nextPage);
+                    }
+                });
+            }
+            try {
+                assertDoesNotThrow(
+                        () -> OceanThemeService.applyAnimatedTreeForTest(currentPalette, false),
+                        "reentrant page attachment must not invalidate the active frame iteration");
+                Region nextPage = Objects.requireNonNull(attachedPage.get());
+                assertEquals(currentPalette.colors().get(2), firstBackgroundPaint(nextPage),
+                        "a reentrant page attachment must receive the current frame before publication returns");
+            } finally {
+                OceanThemeService.restoreAnimatedTreeForTest();
+            }
+        });
+    }
+
+    /// Verifies one child attachment does not rediscover CSS metadata on unchanged sibling nodes.
+    @Test
+    void discoversOnlyChangedSubtreeForChildMutation() throws InterruptedException {
+        FxTestSupport.onFxThread(() -> {
+            OpenPclThemeEngine.Palette initialPalette = palette(12, 230);
+            OpenPclThemeEngine.Palette currentPalette = palette(12, 40);
+
+            CssMetadataProbeRegion unchangedSibling = new CssMetadataProbeRegion();
+            unchangedSibling.setStyle("-fx-background-color: -ocean-accent;");
+            StackPane contentHost = new StackPane(unchangedSibling);
+            StackPane root = new StackPane(contentHost);
+            root.setStyle(OceanThemeService.paletteStyle(initialPalette, false));
+            new Scene(root, 320, 180);
+            root.applyCss();
+
+            OceanThemeService.refreshAnimatedTreeForTest(root, initialPalette, false);
+            try {
+                OceanThemeService.applyAnimatedTreeForTest(currentPalette, false);
+                unchangedSibling.resetMetadataReads();
+
+                Region nextPage = new Region();
+                nextPage.setStyle("-fx-background-color: -ocean-accent;");
+                contentHost.getChildren().add(nextPage);
+
+                assertEquals(0, unchangedSibling.metadataReads(),
+                        "an unrelated page node must not be rediscovered for one child attachment");
             } finally {
                 OceanThemeService.restoreAnimatedTreeForTest();
             }
@@ -941,6 +1089,30 @@ final class OceanSpecialThemeFrameRateTest {
         for (int index = 1; index <= 8; index++) {
             assertTrue(style.contains("-ocean-color-" + index + ": "),
                     "missing compatibility color " + index);
+        }
+    }
+
+    /// Counts CSS metadata reads caused by dynamic-palette scene-graph discovery.
+    @NotNullByDefault
+    private static final class CssMetadataProbeRegion extends Region {
+        /// Number of metadata reads since the last reset.
+        private final AtomicInteger metadataReads = new AtomicInteger();
+
+        /// Records one metadata read before returning JavaFX's immutable metadata view.
+        @Override
+        public @UnmodifiableView List<CssMetaData<? extends Styleable, ?>> getCssMetaData() {
+            metadataReads.incrementAndGet();
+            return super.getCssMetaData();
+        }
+
+        /// Clears the metadata-read counter after initial CSS and publisher capture.
+        private void resetMetadataReads() {
+            metadataReads.set(0);
+        }
+
+        /// Returns the number of metadata reads since the last reset.
+        private int metadataReads() {
+            return metadataReads.get();
         }
     }
 
