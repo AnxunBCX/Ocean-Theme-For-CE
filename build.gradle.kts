@@ -71,6 +71,9 @@ tasks.jar {
     from("NOTICE") {
         into("META-INF")
     }
+    from("THIRD-PARTY-LICENSES") {
+        into("THIRD-PARTY-LICENSES")
+    }
 }
 
 tasks.register<Zip>("packageNpl") {
@@ -81,6 +84,9 @@ tasks.register<Zip>("packageNpl") {
     from("icon.svg")
     from("LICENSE")
     from("NOTICE")
+    from("THIRD-PARTY-LICENSES") {
+        into("THIRD-PARTY-LICENSES")
+    }
     into("libs") {
         from(tasks.jar)
     }
