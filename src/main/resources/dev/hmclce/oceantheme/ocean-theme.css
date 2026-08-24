@@ -16,7 +16,8 @@
     -ocean-bg-start: #caeaf5;
     -ocean-bg-end: #dbe2f8;
     -ocean-title-background: linear-gradient(to right, #106ac4 0%, #2f86df 50%, #106ac4 100%);
-    -ocean-page-background: linear-gradient(from 90% 0% to 10% 100%, #caeaf5 -10%, #dbe2f8 40%, #dbe2f8 110%);
+    -ocean-page-background-openpcl: linear-gradient(from 90% 0% to 10% 100%, #caeaf5 -10%, #dbe2f8 40%, #dbe2f8 110%);
+    -ocean-page-background: linear-gradient(from 90% 0% to 10% 100%, #cde8f6 0%, #dbe2f8 40%, #dbe2f8 100%);
     -ocean-sidebar: #f9fcff;
     -ocean-card: #ffffff;
     -ocean-text: #203246;

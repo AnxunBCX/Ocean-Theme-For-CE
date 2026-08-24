@@ -16,6 +16,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Objects;
 import java.util.Properties;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -207,6 +208,37 @@ final class OceanSpecialThemeFrameRateTest {
                             palette.pageStops().get(2).color(), 6.0 / 7.0),
                     gradient.getStops().get(2).getColor());
         });
+    }
+
+    /// Verifies the stylesheet-only fallback preserves raw stops while rendering interpolated boundaries.
+    @Test
+    void defaultStylesheetPageGradientRendersMathematicalOpenPclBoundaries() throws Exception {
+        FxTestSupport.onFxThread(() -> {
+            Region surface = new Region();
+            surface.getStyleClass().add("jfx-decorator-content-container");
+            StackPane root = new StackPane(surface);
+            root.getStyleClass().add("ocean-theme-root");
+            root.getStylesheets().add(Objects.requireNonNull(OceanSpecialThemeFrameRateTest.class.getResource(
+                    "/dev/hmclce/oceantheme/ocean-theme.css")).toExternalForm());
+            new Scene(root, 320, 180);
+            root.applyCss();
+
+            BackgroundFill fill = surface.getBackground().getFills().get(0);
+            assertTrue(fill.getFill() instanceof LinearGradient);
+            LinearGradient gradient = (LinearGradient) fill.getFill();
+            assertEquals(List.of(0.0, 0.4, 1.0), gradient.getStops().stream()
+                    .map(javafx.scene.paint.Stop::getOffset).toList());
+            assertColorClose(Color.web("#caeaf5").interpolate(Color.web("#dbe2f8"), 0.2),
+                    gradient.getStops().get(0).getColor());
+            assertColorClose(Color.web("#dbe2f8"), gradient.getStops().get(1).getColor());
+            assertColorClose(Color.web("#dbe2f8"), gradient.getStops().get(2).getColor());
+        });
+
+        String rootRule = ruleContaining(stylesheet(), ".ocean-theme-root");
+        String rawGradient = variable(rootRule, "-ocean-page-background-openpcl");
+        String renderableGradient = variable(rootRule, "-ocean-page-background");
+        assertEquals(List.of("-10%", "40%", "110%"), stopPercentages(rawGradient));
+        assertEquals(List.of("0%", "40%", "100%"), stopPercentages(renderableGradient));
     }
 
     /// Verifies production calls guard title-image refresh and reuse root ownership helpers.
