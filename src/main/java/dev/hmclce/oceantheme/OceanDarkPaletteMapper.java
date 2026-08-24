@@ -37,6 +37,8 @@ final class OceanDarkPaletteMapper {
                 saturation,
                 lightAdjust,
                 colors,
+                light.backgroundAccent(),
+                light.backgroundOverlay(),
                 TEXT,
                 colors.get(6),
                 colors.get(5),
@@ -53,7 +55,7 @@ final class OceanDarkPaletteMapper {
         double saturation = light.saturation();
         @Unmodifiable List<OpenPclThemeEngine.ColorStop> sourceStops = light.titleStops();
 
-        if (light.themeId() == OpenPclThemeEngine.RAINBOW_THEME_ID) {
+        if (sourceStops.size() == 4) {
             return List.of(
                     stop(sourceStops.get(0).offset(), hue - 21, saturation, 25),
                     stop(sourceStops.get(1).offset(), hue - 7, saturation, 25),
@@ -100,6 +102,10 @@ final class OceanDarkPaletteMapper {
             double lightAdjust,
             /// Immutable ordered list containing dark Color1 through Color8.
             @Unmodifiable List<Color> colors,
+            /// Preserved upstream ColorBg0 accent.
+            Color backgroundAccent,
+            /// Preserved upstream ColorBg1 overlay including its alpha channel.
+            Color backgroundOverlay,
             /// Readable foreground for dark surfaces.
             Color text,
             /// Sidebar surface mapped to Color7.

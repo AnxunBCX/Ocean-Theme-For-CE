@@ -21,6 +21,7 @@ import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Properties;
@@ -40,6 +41,9 @@ final class OceanThemeService {
 
     /// Root-property key used to preserve the inline style owned by the host launcher.
     private static final String THEME_STYLE_KEY = OceanThemeService.class.getName() + ".style";
+
+    /// Root-property key storing the last published immutable title-image metadata.
+    private static final String TITLE_IMAGE_STATE_KEY = OceanThemeService.class.getName() + ".titleImageState";
 
     /// Prefix applied to the selected palette's root style class.
     private static final String THEME_CLASS_PREFIX = "ocean-palette-";
@@ -251,15 +255,12 @@ final class OceanThemeService {
             stopSpecialEffects();
             return;
         }
-        int previewThemeId = rainbowTitle ? OpenPclThemeEngine.RAINBOW_THEME_ID : 14;
-        OpenPclThemeEngine.Request request = new OpenPclThemeEngine.Request(
-                previewThemeId,
+        OpenPclThemeEngine.Palette light = OpenPclThemeEngine.calculateTemporary(
                 clamp(hue, 0, 360),
                 clamp(saturation, 0, 100),
-                clamp(lightAdjust + CUSTOM_LIGHT_NEUTRAL, 0, 40),
-                CUSTOM_DELTA_NEUTRAL,
-                clamp(hue, 0, 359));
-        applyTemporaryPalette(publishedPalette(OpenPclThemeEngine.calculate(request), darkMode));
+                clamp(lightAdjust, -CUSTOM_LIGHT_NEUTRAL, CUSTOM_LIGHT_NEUTRAL),
+                rainbowTitle);
+        applyTemporaryPalette(publishedPalette(light, darkMode));
     }
 
     /// Publishes a recoverable all-white preview without changing selected state.
@@ -340,19 +341,16 @@ final class OceanThemeService {
         OceanThemeInstaller.addStyleClass(root, PALETTE_ACTIVE_CLASS);
 
         applyPaletteStyle(decorator, palette);
-        OceanThemeInstaller.refreshTitleThemeImages(decorator, light.themeId());
+        if (updateTitleImageState(root, palette.titleImageId(), palette.titleImageOpacity())) {
+            OceanThemeInstaller.refreshTitleThemeImages(decorator, palette.titleImageId());
+        }
         synchronizeSpecialEffects();
     }
 
     /// Publishes all looked-up palette variables through one root inline-style replacement.
     private static void applyPaletteStyle(Decorator decorator, PublishedPalette palette) {
         Parent root = decorator.getRoot();
-        @Nullable Object original = root.getProperties().get(THEME_STYLE_KEY);
-        if (original == null) {
-            root.getProperties().put(THEME_STYLE_KEY, root.getStyle());
-        }
-        String base = original instanceof String style ? style : "";
-        root.setStyle(base + ";" + paletteStyle(palette));
+        mergePaletteStyle(root, paletteStyle(palette));
     }
 
     /// Serializes a resolved engine palette through the same publication adapter used by decorators.
@@ -375,6 +373,8 @@ final class OceanThemeService {
         appendColor(style, "-ocean-sidebar", palette.sidebar());
         appendColor(style, "-ocean-card", palette.card());
         appendColor(style, "-ocean-text", palette.text());
+        appendColor(style, "-ocean-color-bg0", palette.backgroundAccent());
+        appendColor(style, "-ocean-color-bg1", palette.backgroundOverlay());
         appendValue(style, "-ocean-accent-transparent-04", rgba(palette.accent(), 0.04));
         appendValue(style, "-ocean-accent-transparent-10", rgba(palette.accent(), 0.10));
         appendValue(style, "-ocean-accent-transparent-50", rgba(palette.accent(), 0.50));
@@ -398,8 +398,11 @@ final class OceanThemeService {
         appendColor(style, "-ocean-title-right", palette.titleRight());
         appendValue(style, "-ocean-title-background",
                 cssLinearGradient("to right", palette.titleStops()));
-        appendValue(style, "-ocean-page-background",
+        appendValue(style, "-ocean-page-background-openpcl",
                 cssLinearGradient("from 90% 0% to 10% 100%", palette.pageStops()));
+        appendValue(style, "-ocean-page-background",
+                cssLinearGradient("from 90% 0% to 10% 100%",
+                        javaFxRenderableStops(palette.pageStops())));
         return style.toString();
     }
 
@@ -426,6 +429,78 @@ final class OceanThemeService {
         return css.append(')').toString();
     }
 
+    /// Clips ordered stops to JavaFX's visible range with interpolated mathematical boundaries.
+    static @Unmodifiable List<OpenPclThemeEngine.ColorStop> javaFxRenderableStops(
+            @Unmodifiable List<OpenPclThemeEngine.ColorStop> stops) {
+        if (stops.isEmpty()) {
+            return List.of();
+        }
+        List<OpenPclThemeEngine.ColorStop> renderable = new ArrayList<>();
+        renderable.add(new OpenPclThemeEngine.ColorStop(0, interpolatedColorAt(stops, 0)));
+        for (OpenPclThemeEngine.ColorStop stop : stops) {
+            if (stop.offset() > 0 && stop.offset() < 1) {
+                renderable.add(stop);
+            }
+        }
+        renderable.add(new OpenPclThemeEngine.ColorStop(1, interpolatedColorAt(stops, 1)));
+        return List.copyOf(renderable);
+    }
+
+    /// Interpolates one color at an offset from an ordered stop list.
+    private static Color interpolatedColorAt(
+            @Unmodifiable List<OpenPclThemeEngine.ColorStop> stops,
+            double offset) {
+        OpenPclThemeEngine.ColorStop first = stops.get(0);
+        if (offset <= first.offset()) {
+            return first.color();
+        }
+        for (int index = 1; index < stops.size(); index++) {
+            OpenPclThemeEngine.ColorStop lower = stops.get(index - 1);
+            OpenPclThemeEngine.ColorStop upper = stops.get(index);
+            if (offset <= upper.offset()) {
+                double span = upper.offset() - lower.offset();
+                if (span <= 0) {
+                    return upper.color();
+                }
+                return lower.color().interpolate(upper.color(), (offset - lower.offset()) / span);
+            }
+        }
+        return stops.get(stops.size() - 1).color();
+    }
+
+    /// Captures the host inline style once and merges one complete palette publication into it.
+    static void mergePaletteStyle(Parent root, String publishedStyle) {
+        @Nullable Object captured = root.getProperties().get(THEME_STYLE_KEY);
+        String base;
+        if (captured instanceof String style) {
+            base = style;
+        } else {
+            base = root.getStyle();
+            root.getProperties().put(THEME_STYLE_KEY, base);
+        }
+        root.setStyle(base + ";" + publishedStyle);
+    }
+
+    /// Restores host style ownership and removes all decorator-local palette metadata.
+    static void clearPaletteState(Parent root) {
+        @Nullable Object original = root.getProperties().remove(THEME_STYLE_KEY);
+        root.getProperties().remove(TITLE_IMAGE_STATE_KEY);
+        if (original instanceof String style) {
+            root.setStyle(style);
+        }
+    }
+
+    /// Stores title-image metadata and reports whether a decorator refresh is required.
+    static boolean updateTitleImageState(Parent root, int imageId, double opacity) {
+        TitleImageState next = new TitleImageState(imageId, opacity);
+        @Nullable Object current = root.getProperties().get(TITLE_IMAGE_STATE_KEY);
+        if (next.equals(current)) {
+            return false;
+        }
+        root.getProperties().put(TITLE_IMAGE_STATE_KEY, next);
+        return true;
+    }
+
     /// Serializes one gradient offset as an unclamped percentage.
     private static String percentage(double offset) {
         return BigDecimal.valueOf(offset)
@@ -439,11 +514,12 @@ final class OceanThemeService {
         int red = colorChannel(color.getRed());
         int green = colorChannel(color.getGreen());
         int blue = colorChannel(color.getBlue());
-        if (color.getOpacity() >= 1.0) {
+        int alpha = colorChannel(color.getOpacity());
+        if (alpha >= 255) {
             return String.format(Locale.ROOT, "#%02x%02x%02x", red, green, blue);
         }
         return "rgba(" + red + ", " + green + ", " + blue + ", "
-                + decimal(color.getOpacity()) + ")";
+                + decimal(alpha / 255.0) + ")";
     }
 
     /// Converts a normalized JavaFX color channel to one byte.
@@ -473,10 +549,7 @@ final class OceanThemeService {
                 root.getStyleClass().remove(style);
             }
         }
-        @Nullable Object original = root.getProperties().remove(THEME_STYLE_KEY);
-        if (original instanceof String style) {
-            root.setStyle(style);
-        }
+        clearPaletteState(root);
     }
 
     /// Returns one selector label with its optional OpenPCL note.
@@ -806,10 +879,18 @@ final class OceanThemeService {
             Color card,
             /// Primary text color.
             Color text,
+            /// Exact upstream ColorBg0 accent.
+            Color backgroundAccent,
+            /// Exact upstream ColorBg1 overlay including alpha.
+            Color backgroundOverlay,
             /// Complete ordered title-gradient stops.
             @Unmodifiable List<OpenPclThemeEngine.ColorStop> titleStops,
             /// Complete ordered page-gradient stops.
-            @Unmodifiable List<OpenPclThemeEngine.ColorStop> pageStops) {
+            @Unmodifiable List<OpenPclThemeEngine.ColorStop> pageStops,
+            /// OpenPCL title-image identifier, or the no-image sentinel.
+            int titleImageId,
+            /// OpenPCL title-image opacity.
+            double titleImageOpacity) {
         /// Defensively copies all published lists.
         private PublishedPalette {
             colors = List.copyOf(colors);
@@ -831,8 +912,12 @@ final class OceanThemeService {
                     colors.get(7),
                     colors.get(7),
                     colors.get(0),
+                    palette.backgroundAccent(),
+                    palette.backgroundOverlay(),
                     palette.titleStops(),
-                    pageStops);
+                    pageStops,
+                    palette.titleImageId(),
+                    palette.titleImageOpacity());
         }
 
         /// Adapts the dedicated Ocean dark mapper without further recoloring it.
@@ -849,8 +934,12 @@ final class OceanThemeService {
                     palette.sidebar(),
                     palette.card(),
                     palette.text(),
+                    palette.backgroundAccent(),
+                    palette.backgroundOverlay(),
                     palette.titleStops(),
-                    pageStops);
+                    pageStops,
+                    palette.titleImageId(),
+                    palette.titleImageOpacity());
         }
 
         /// Creates the temporary whiteout adapter without introducing theme formulas.
@@ -868,7 +957,8 @@ final class OceanThemeService {
                     new OpenPclThemeEngine.ColorStop(1.1, white));
             return new PublishedPalette(
                     colors, white, white, white, white, white, white, white, white,
-                    titleStops, pageStops);
+                    white, white, titleStops, pageStops,
+                    OpenPclThemeEngine.NO_TITLE_IMAGE_ID, 0);
         }
 
         /// Returns the left title compatibility color.
@@ -890,5 +980,14 @@ final class OceanThemeService {
         private Color titleRight() {
             return titleStops.get(titleStops.size() - 1).color();
         }
+    }
+
+    /// Immutable title-image metadata stored on one decorator root.
+    @NotNullByDefault
+    private record TitleImageState(
+            /// OpenPCL image identifier, or the no-image sentinel.
+            int imageId,
+            /// OpenPCL title-image opacity.
+            double opacity) {
     }
 }

@@ -44,7 +44,7 @@ final class OceanDarkPaletteMapperTest {
         assertTrue(contrast(dark.text(), dark.pageStops().get(1).color()) >= 4.5);
     }
 
-    /// Verifies resolved identity, color controls, and title-image metadata are copied exactly.
+    /// Verifies resolved identity, background colors, and title-image metadata are copied exactly.
     @Test
     void preservesResolvedThemeMetadata() {
         OpenPclThemeEngine.Palette light = OpenPclThemeEngine.calculate(request(42));
@@ -55,6 +55,8 @@ final class OceanDarkPaletteMapperTest {
         assertEquals(225, dark.hue());
         assertEquals(60, dark.saturation());
         assertEquals(-25, dark.lightAdjust());
+        assertSame(light.backgroundAccent(), dark.backgroundAccent());
+        assertSame(light.backgroundOverlay(), dark.backgroundOverlay());
         assertEquals(42, dark.titleImageId());
         assertEquals(0.5, dark.titleImageOpacity());
     }
@@ -158,6 +160,21 @@ final class OceanDarkPaletteMapperTest {
         ), dark.titleStops());
     }
 
+    /// Verifies a temporary four-stop title remains rainbow without a persistent theme-12 identity.
+    @Test
+    void temporaryRainbowTitleStopsRetainFourStopHueStructure() {
+        OpenPclThemeEngine.Palette light = OpenPclThemeEngine.calculateTemporary(100, 45, -4, true);
+
+        OceanDarkPaletteMapper.Palette dark = OceanDarkPaletteMapper.map(light);
+
+        assertEquals(List.of(
+                stop(0, 79, 45, 25),
+                stop(0.33, 93, 45, 25),
+                stop(0.67, 107, 45, 25),
+                stop(1, 121, 45, 25)
+        ), dark.titleStops());
+    }
+
     /// Verifies palette list inputs are defensively copied and exposed as immutable values.
     @Test
     void paletteDefensivelyCopiesAndFreezesLists() {
@@ -168,7 +185,8 @@ final class OceanDarkPaletteMapperTest {
         List<OpenPclThemeEngine.ColorStop> pageStops = new ArrayList<>(mapped.pageStops());
         OceanDarkPaletteMapper.Palette copied = new OceanDarkPaletteMapper.Palette(
                 mapped.themeId(), mapped.hue(), mapped.saturation(), mapped.lightAdjust(),
-                colors, mapped.text(), mapped.sidebar(), mapped.card(), titleStops, pageStops,
+                colors, mapped.backgroundAccent(), mapped.backgroundOverlay(),
+                mapped.text(), mapped.sidebar(), mapped.card(), titleStops, pageStops,
                 mapped.titleImageId(), mapped.titleImageOpacity());
 
         colors.clear();

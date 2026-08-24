@@ -21,6 +21,9 @@ final class OpenPclThemeEngine {
     /// Sentinel used when a theme has no title image.
     static final int NO_TITLE_IMAGE_ID = -1;
 
+    /// Synthetic identity used by non-persisted preview palettes.
+    private static final int TEMPORARY_THEME_ID = -1;
+
     /// OpenPCL's hue-specific lightness compensation coefficients at 30-degree intervals.
     private static final double @Unmodifiable [] LIGHTNESS_COMPENSATION = {
             0.1, -0.06, -0.3,
@@ -109,7 +112,47 @@ final class OpenPclThemeEngine {
             titleHueOffsets = new TitleHueOffsets(-delta, 0, delta);
         }
 
-        List<RawColor> rawColors = List.of(
+        boolean hasTitleImage = themeId >= 5 && themeId != 14;
+        int titleImageId = hasTitleImage ? themeId : NO_TITLE_IMAGE_ID;
+        double titleImageOpacity = hasTitleImage ? (themeId == 13 ? 0.25 : 0.5) : 0;
+        return calculateResolved(
+                themeId,
+                hue,
+                saturation,
+                lightAdjust,
+                titleHueOffsets,
+                themeId == RAINBOW_THEME_ID,
+                titleImageId,
+                titleImageOpacity);
+    }
+
+    /// Calculates a non-persisted palette from caller controls with no title-image metadata.
+    static Palette calculateTemporary(double hue,
+                                      double saturation,
+                                      double lightAdjust,
+                                      boolean rainbowTitle) {
+        return calculateResolved(
+                TEMPORARY_THEME_ID,
+                hue,
+                saturation,
+                lightAdjust,
+                TitleHueOffsets.ZERO,
+                rainbowTitle,
+                NO_TITLE_IMAGE_ID,
+                0);
+    }
+
+    /// Calculates palette colors and gradients after theme selection has resolved every input.
+    private static Palette calculateResolved(int themeId,
+                                             double hue,
+                                             double saturation,
+                                             double lightAdjust,
+                                             TitleHueOffsets titleHueOffsets,
+                                             boolean rainbowTitle,
+                                             int titleImageId,
+                                             double titleImageOpacity) {
+
+        @Unmodifiable List<RawColor> rawColors = List.of(
                 fromHsl2Raw(hue, saturation * 0.2, 25 + lightAdjust * 0.3),
                 fromHsl2Raw(hue, saturation, 45 + lightAdjust),
                 fromHsl2Raw(hue, saturation, 55 + lightAdjust),
@@ -118,15 +161,12 @@ final class OpenPclThemeEngine {
                 fromHsl2Raw(hue, saturation, 91 + lightAdjust * 0.1),
                 fromHsl2Raw(hue, saturation, 95),
                 fromHsl2Raw(hue, saturation, 97));
-        List<Color> colors = rawColors.stream().map(RawColor::toColor).toList();
+        @Unmodifiable List<Color> colors = rawColors.stream().map(RawColor::toColor).toList();
         Color backgroundAccent = blend(rawColors.get(3), 0.4, rawColors.get(4), 0.4,
                 new RawColor(255, 166, 166, 166), 0.2).toColor();
         RawColor color7 = rawColors.get(6);
         Color backgroundOverlay = new RawColor(190, color7.red(), color7.green(), color7.blue()).toColor();
 
-        boolean hasTitleImage = themeId >= 5 && themeId != 14;
-        int titleImageId = hasTitleImage ? themeId : NO_TITLE_IMAGE_ID;
-        double titleImageOpacity = hasTitleImage ? (themeId == 13 ? 0.25 : 0.5) : 0;
         return new Palette(
                 themeId,
                 hue,
@@ -136,7 +176,7 @@ final class OpenPclThemeEngine {
                 colors,
                 backgroundAccent,
                 backgroundOverlay,
-                titleStops(themeId, hue, saturation, lightAdjust, titleHueOffsets),
+                titleStops(themeId, hue, saturation, lightAdjust, titleHueOffsets, rainbowTitle),
                 pageStops(hue, saturation),
                 titleImageId,
                 titleImageOpacity);
@@ -199,14 +239,15 @@ final class OpenPclThemeEngine {
                                                             double hue,
                                                             double saturation,
                                                             double lightAdjust,
-                                                            TitleHueOffsets offsets) {
+                                                            TitleHueOffsets offsets,
+                                                            boolean rainbowTitle) {
         if (themeId == 5) {
             return List.of(
                     colorStop(0, hue, saturation, 25),
                     colorStop(0.5, hue, saturation, 15),
                     colorStop(1, hue, saturation, 25));
         }
-        if (themeId == RAINBOW_THEME_ID) {
+        if (rainbowTitle) {
             return List.of(
                     colorStop(0, hue - 21, saturation, 53),
                     colorStop(0.33, hue - 7, saturation, 47),

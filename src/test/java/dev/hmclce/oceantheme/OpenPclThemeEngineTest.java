@@ -106,6 +106,44 @@ final class OpenPclThemeEngineTest {
                 () -> palette.pageStops().add(new OpenPclThemeEngine.ColorStop(0, Color.BLACK)));
     }
 
+    /// Verifies temporary rainbow previews retain every caller-controlled palette input.
+    @Test
+    void temporaryRainbowPaletteUsesCallerControlsAndFourTitleStops() {
+        OpenPclThemeEngine.Palette palette = OpenPclThemeEngine.calculateTemporary(103, 42, -7, true);
+
+        assertEquals(103, palette.hue());
+        assertEquals(42, palette.saturation());
+        assertEquals(-7, palette.lightAdjust());
+        assertEquals(OpenPclThemeEngine.NO_TITLE_IMAGE_ID, palette.titleImageId());
+        assertEquals(0, palette.titleImageOpacity());
+        assertEquals(OpenPclThemeEngine.fromHsl2(103, 42, 38), palette.colors().get(1));
+        assertStops(palette.titleStops(),
+                stop(0, 82, 42, 53),
+                stop(0.33, 96, 42, 47),
+                stop(0.67, 110, 42, 47),
+                stop(1, 124, 42, 53));
+        assertStops(palette.pageStops(),
+                stop(-0.1, 83, 21, 80),
+                stop(0.4, 103, 37.8, 90),
+                stop(1.1, 123, 21, 80));
+    }
+
+    /// Verifies temporary ordinary previews use three title stops and no image metadata.
+    @Test
+    void temporaryOrdinaryPaletteUsesCallerControlsAndThreeTitleStops() {
+        OpenPclThemeEngine.Palette palette = OpenPclThemeEngine.calculateTemporary(287, 36, 11, false);
+
+        assertEquals(287, palette.hue());
+        assertEquals(36, palette.saturation());
+        assertEquals(11, palette.lightAdjust());
+        assertEquals(OpenPclThemeEngine.NO_TITLE_IMAGE_ID, palette.titleImageId());
+        assertEquals(0, palette.titleImageOpacity());
+        assertStops(palette.titleStops(),
+                stop(0, 287, 36, 59),
+                stop(0.5, 287, 36, 65),
+                stop(1, 287, 36, 59));
+    }
+
     /// Verifies the dark-theme title branch and ordinary preset hue offsets.
     @Test
     void titleStopsMatchDarkAndOrdinaryOpenPclBranches() {
