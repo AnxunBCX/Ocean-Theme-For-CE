@@ -70,19 +70,22 @@ jobs:
           PACKAGE_SHA256: ${{ steps.pkg.outputs.sha256 }}
           PACKAGE_SIZE: ${{ steps.pkg.outputs.size }}
         run: |
-          $existing = $null
-          $existingJson = gh release view $env:GITHUB_REF_NAME --repo $env:GITHUB_REPOSITORY --json id,isDraft 2>$null
-          if ($LASTEXITCODE -eq 0) {
-            $existing = $existingJson | ConvertFrom-Json
+          $releases = @(gh api "repos/$env:GITHUB_REPOSITORY/releases?per_page=100" | ConvertFrom-Json)
+          $matchingReleases = @($releases | Where-Object { [string]$_.tag_name -ceq $env:GITHUB_REF_NAME })
+          if ($matchingReleases.Count -gt 1) {
+            throw 'Multiple releases use the current tag.'
           }
-          if ($null -ne $existing -and -not [bool]$existing.isDraft) {
+          if ($matchingReleases.Count -eq 1 -and -not [bool]$matchingReleases[0].draft) {
             throw 'A published release already exists for this tag; published NPL bytes are immutable.'
           }
-          if ($null -eq $existing) {
+          if ($matchingReleases.Count -eq 0) {
             gh release create $env:GITHUB_REF_NAME --repo $env:GITHUB_REPOSITORY --draft --title $env:GITHUB_REF_NAME --notes 'Community release pending manifest publication.'
             if ($LASTEXITCODE -ne 0) { throw 'Failed to create draft GitHub Release.' }
+            $releases = @(gh api "repos/$env:GITHUB_REPOSITORY/releases?per_page=100" | ConvertFrom-Json)
+            $matchingReleases = @($releases | Where-Object { [string]$_.tag_name -ceq $env:GITHUB_REF_NAME })
           }
-          $release = gh api "repos/$env:GITHUB_REPOSITORY/releases/tags/$env:GITHUB_REF_NAME" | ConvertFrom-Json
+          if ($matchingReleases.Count -ne 1) { throw 'Draft release was not found after creation.' }
+          $release = $matchingReleases[0]
           $assets = @($release.assets | Where-Object { [string]$_.name -ceq $env:PACKAGE_NAME })
           if ($assets.Count -gt 1) { throw 'Draft release contains duplicate NPL assets with the same name.' }
           if ($assets.Count -eq 1) {
