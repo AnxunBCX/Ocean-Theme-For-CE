@@ -132,6 +132,7 @@ final class OpenPclThemeEngine {
                 hue,
                 saturation,
                 lightAdjust,
+                titleHueOffsets,
                 colors,
                 backgroundAccent,
                 backgroundOverlay,
@@ -334,6 +335,8 @@ final class OpenPclThemeEngine {
             double saturation,
             /// Resolved palette lightness adjustment.
             double lightAdjust,
+            /// Resolved title-gradient hue offsets, including custom-theme delta.
+            TitleHueOffsets titleHueOffsets,
             /// Immutable ordered list containing Color1 through Color8.
             @Unmodifiable List<Color> colors,
             /// Blended ColorBg0 accent.

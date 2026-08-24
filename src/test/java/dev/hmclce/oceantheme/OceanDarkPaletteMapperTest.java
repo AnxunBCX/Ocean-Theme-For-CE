@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -128,6 +129,19 @@ final class OceanDarkPaletteMapperTest {
         ), dark.titleStops());
     }
 
+    /// Verifies preset title hues do not drift through rounded source RGB colors.
+    @Test
+    void presetTitleStopsKeepConceptualHues() {
+        OceanDarkPaletteMapper.Palette themeSix = OceanDarkPaletteMapper.map(
+                OpenPclThemeEngine.calculate(request(6)));
+        OceanDarkPaletteMapper.Palette themeEleven = OceanDarkPaletteMapper.map(
+                OpenPclThemeEngine.calculate(request(11)));
+
+        assertAll(
+                () -> assertEquals(Color.web("#870324"), themeSix.titleStops().get(0).color()),
+                () -> assertEquals(Color.web("#13316c"), themeEleven.titleStops().get(0).color()));
+    }
+
     /// Verifies the rainbow title retains four offsets and symmetric hue travel at dark lightness.
     @Test
     void rainbowTitleStopsRetainFourStopHueStructure() {
@@ -180,7 +194,7 @@ final class OceanDarkPaletteMapperTest {
     private static OpenPclThemeEngine.Palette copyOf(OpenPclThemeEngine.Palette palette) {
         return new OpenPclThemeEngine.Palette(
                 palette.themeId(), palette.hue(), palette.saturation(), palette.lightAdjust(),
-                palette.colors(), palette.backgroundAccent(), palette.backgroundOverlay(),
+                palette.titleHueOffsets(), palette.colors(), palette.backgroundAccent(), palette.backgroundOverlay(),
                 palette.titleStops(), palette.pageStops(), palette.titleImageId(), palette.titleImageOpacity());
     }
 

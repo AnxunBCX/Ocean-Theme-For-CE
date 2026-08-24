@@ -61,10 +61,11 @@ final class OceanDarkPaletteMapper {
                     stop(sourceStops.get(3).offset(), hue + 21, saturation, 25));
         }
 
+        OpenPclThemeEngine.TitleHueOffsets offsets = light.titleHueOffsets();
         return List.of(
-                stop(sourceStops.get(0).offset(), sourceStops.get(0).color().getHue(), saturation, 25),
-                stop(sourceStops.get(1).offset(), sourceStops.get(1).color().getHue(), saturation, 22),
-                stop(sourceStops.get(2).offset(), sourceStops.get(2).color().getHue(), saturation, 25));
+                stop(sourceStops.get(0).offset(), hue + offsets.left(), saturation, 25),
+                stop(sourceStops.get(1).offset(), hue + offsets.center(), saturation, 22),
+                stop(sourceStops.get(2).offset(), hue + offsets.right(), saturation, 25));
     }
 
     /// Creates Ocean's dark page gradient with OpenPCL offsets and saturation weighting.

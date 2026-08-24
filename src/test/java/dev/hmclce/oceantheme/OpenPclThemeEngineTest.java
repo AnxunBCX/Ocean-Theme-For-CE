@@ -132,6 +132,7 @@ final class OpenPclThemeEngineTest {
         assertEquals(300, palette.hue());
         assertEquals(45, palette.saturation());
         assertEquals(17, palette.lightAdjust());
+        assertEquals(offsets(-30, 0, 30), palette.titleHueOffsets());
         assertStops(palette.titleStops(),
                 stop(0, 270, 45, 65),
                 stop(0.5, 300, 45, 71),
