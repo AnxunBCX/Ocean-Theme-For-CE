@@ -2966,7 +2966,7 @@ public final class OceanShellPages {
                 {0, 1, 2, 3},
                 {4, 5, 12, 6},
                 {7, 13, 8, 9},
-                {10, 11, 14, 42}
+                {10, 11, 42, 14}
         };
         List<RadioButton> buttons = new ArrayList<>();
         for (int row = 0; row < ids.length; row++) {
