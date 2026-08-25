@@ -10,8 +10,8 @@
     {
       "version": "1.0.1",
       "packageUrl": "https://github.com/AnxunBCX/Ocean-Theme-For-CE/releases/download/v1.0.1/dev.hmclce.oceantheme-v1.0.1.npl",
-      "sha256": "28c83b6d7ad2f446aa57e93a3a24037e01a359d25b8fff2caac278178b4fdffc",
-      "size": 732790,
+      "sha256": "063f946343cfcc0cb411f509b8c2f05ec018661bac25ca1d736053a713ade7e7",
+      "size": 734628,
       "pluginApiVersion": 4,
       "launcherVersion": ">=26.8-beta",
       "requiredJavaVersion": "17",
