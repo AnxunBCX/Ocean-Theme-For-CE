@@ -377,7 +377,7 @@ public final class OceanThemeInstaller {
          * launcher brand. MainWindowPane reserves the 72px window-button area
          * outside this navigation node; offset by half of it to recover the
          * same whole-window centre. */
-        ImageView titleThemeImage = OceanThemeInstaller.createTitleThemeImage();
+        ImageView titleThemeImage = OceanThemeInstaller.createTitleThemeImage(decorator);
         HBox brand = OceanThemeInstaller.createBrand();
         HBox tabs = OceanThemeInstaller.createTabs(decorator, activeSection);
         tabs.setTranslateX(36.0);
@@ -399,7 +399,8 @@ public final class OceanThemeInstaller {
         }
     }
 
-    private static ImageView createTitleThemeImage() {
+    /// Creates title artwork from decorator-published metadata or the persistent selection before publication.
+    private static ImageView createTitleThemeImage(Decorator decorator) {
         ImageView imageView = new ImageView();
         imageView.setId(TITLE_THEME_IMAGE_ID);
         imageView.getStyleClass().add("ocean-title-theme-image");
@@ -408,20 +409,30 @@ public final class OceanThemeInstaller {
         imageView.setPreserveRatio(false);
         imageView.setSmooth(true);
         imageView.setFitHeight(48.0);
-        OceanThemeInstaller.updateTitleThemeImage(imageView, OceanThemeService.currentThemeId());
+        @Nullable OceanThemeService.TitleImageState publishedState =
+                OceanThemeService.publishedTitleImageState(decorator.getRoot());
+        if (publishedState == null) {
+            OceanThemeInstaller.updateTitleThemeImage(
+                    imageView, OceanThemeService.currentThemeId(), OceanThemeService.currentTitleImageOpacity());
+        } else {
+            OceanThemeInstaller.updateTitleThemeImage(
+                    imageView, publishedState.imageId(), publishedState.opacity());
+        }
         return imageView;
     }
 
-    static void refreshTitleThemeImages(Decorator decorator, int themeId) {
+    /// Refreshes every installed title artwork view with resolved palette image metadata.
+    static void refreshTitleThemeImages(Decorator decorator, int themeId, double opacity) {
         for (Node node : decorator.getRoot().lookupAll("#" + TITLE_THEME_IMAGE_ID)) {
             if (node instanceof ImageView imageView) {
-                OceanThemeInstaller.updateTitleThemeImage(imageView, themeId);
+                OceanThemeInstaller.updateTitleThemeImage(imageView, themeId, opacity);
             }
         }
     }
 
-    private static void updateTitleThemeImage(ImageView imageView, int themeId) {
-        URL resource = themeId >= 5 && themeId <= 13
+    /// Resolves supported OpenPCL title artwork, reuses matching decoded images, and applies palette opacity.
+    static void updateTitleThemeImage(ImageView imageView, int themeId, double opacity) {
+        @Nullable URL resource = (themeId >= 5 && themeId <= 13) || themeId == 42
                 ? OceanThemeInstaller.class.getResource("themes/" + themeId + ".png")
                 : null;
         if (resource == null) {
@@ -429,8 +440,13 @@ public final class OceanThemeInstaller {
             imageView.setVisible(false);
             return;
         }
-        imageView.setImage(new Image(resource.toExternalForm(), false));
-        imageView.setOpacity(themeId == 13 ? 0.25 : 0.50);
+        String resourceUrl = resource.toExternalForm();
+        @Nullable Image currentImage = imageView.getImage();
+        @Nullable String currentImageUrl = currentImage == null ? null : currentImage.getUrl();
+        if (!resourceUrl.equals(currentImageUrl)) {
+            imageView.setImage(new Image(resourceUrl, false));
+        }
+        imageView.setOpacity(opacity);
         imageView.setVisible(true);
     }
 

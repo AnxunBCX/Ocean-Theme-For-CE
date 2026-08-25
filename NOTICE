@@ -5,6 +5,19 @@ Ocean Theme for HMCL CE references the source code and visual design of the foll
 - Plain Craft Launcher (PCL): https://github.com/Meloong-Git/PCL
 - PCL2-Nex: https://github.com/PCL-Nex-Developer/PCL2-Nex
 
+This project incorporates theme formulas and title assets from this pinned OpenPCL revision:
+
+- OpenPCL: https://github.com/CortexaX/OpenPCL
+- Source commit: 5e947bfa596fb893b0d0765f1f7f40fff938e9ec
+- Copyright (c) 2026 CortexaX
+- Upstream license: THIRD-PARTY-LICENSES/OpenPCL.txt
+
+The corresponding OpenPCL source and asset paths are:
+
+- Theme definitions, palette formulas, and title-image selection: `Plain Craft Launcher 2/Modules/ModSecret.vb`
+- The `FromHSL2` compensated color conversion: `Plain Craft Launcher 2/Modules/Base/ModBase.vb`
+- Title assets: `Plain Craft Launcher 2/Images/Themes`
+
 PCL and PCL2-Nex remain the property of their respective rights holders and contributors. This project is an independent HMCL CE plugin, is not an official PCL or PCL2-Nex distribution, and does not imply endorsement or affiliation.
 
 The MIT license applies only to copyrightable material for which the Ocean Theme contributors can grant that license. This notice does not grant rights in third-party material or replace any applicable upstream terms.

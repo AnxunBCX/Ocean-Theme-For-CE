@@ -1,22 +1,24 @@
 package dev.hmclce.oceantheme;
 
+import org.jetbrains.annotations.NotNullByDefault;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.Objects;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /// Verifies the public warning notice styling owned by Ocean Theme.
+@NotNullByDefault
 final class OceanWarningNoticeStyleTest {
     /// Ensures plugin pages can opt into PCL Nex's shared yellow hint frame.
     @Test
     void providesAFramedAmberWarningNotice() throws IOException {
-        URL stylesheet = OceanWarningNoticeStyleTest.class.getResource("ocean-theme.css");
-
-        assertNotNull(stylesheet, "Missing bundled Ocean Theme stylesheet");
+        URL stylesheet = Objects.requireNonNull(
+                OceanWarningNoticeStyleTest.class.getResource("ocean-theme.css"),
+                "Missing bundled Ocean Theme stylesheet");
         String css;
         try (var stream = stylesheet.openStream()) {
             css = new String(stream.readAllBytes(), StandardCharsets.UTF_8);

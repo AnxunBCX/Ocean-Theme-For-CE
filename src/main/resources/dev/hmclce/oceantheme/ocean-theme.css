@@ -15,6 +15,9 @@
     -ocean-title-right: #106ac4;
     -ocean-bg-start: #caeaf5;
     -ocean-bg-end: #dbe2f8;
+    -ocean-title-background: linear-gradient(to right, #106ac4 0%, #2f86df 50%, #106ac4 100%);
+    -ocean-page-background-openpcl: linear-gradient(from 90% 0% to 10% 100%, #caeaf5 -10%, #dbe2f8 40%, #dbe2f8 110%);
+    -ocean-page-background: linear-gradient(from 90% 0% to 10% 100%, #cde8f6 0%, #dbe2f8 40%, #dbe2f8 100%);
     -ocean-sidebar: #f9fcff;
     -ocean-card: #ffffff;
     -ocean-text: #203246;
@@ -33,12 +36,12 @@
     -fx-min-height: 48px;
     -fx-pref-height: 48px;
     -fx-max-height: 48px;
-    -fx-background-color: linear-gradient(to right, -ocean-title-left 0%, -ocean-title-mid-left 50%, -ocean-title-right 100%);
+    -fx-background-color: -ocean-title-background;
     -fx-background-radius: 5px 5px 0 0;
 }
 
 .ocean-theme-root .jfx-decorator-content-container {
-    -fx-background-color: linear-gradient(to bottom right, -ocean-bg-start 0%, -ocean-bg-end 100%);
+    -fx-background-color: -ocean-page-background;
     -fx-background-radius: 0 0 5px 5px;
 }
 
@@ -1053,7 +1056,7 @@
     -fx-border-radius: 3px;
 }
 
-/* Ocean Theme CRK theme matrix. The exact 3x5 arrangement is created in Java; these
+/* Ocean Theme CRK theme matrix. The exact 4x4 arrangement is created in Java; these
  * rules reproduce CRK's compact radio controls while using PayCat colors. */
 .ocean-crk-basic-body {
     -fx-spacing: 12px;
@@ -1064,8 +1067,8 @@
 }
 
 .ocean-crk-theme-grid {
-    -fx-min-height: 90px;
-    -fx-pref-height: 90px;
+    -fx-min-height: 120px;
+    -fx-pref-height: 120px;
     -fx-alignment: center-left;
 }
 
@@ -1284,11 +1287,11 @@
 /* Light Ocean Theme palette. PayCat looked-up colors keep this branch in sync with
  * the selected CRK radio theme. */
 .ocean-theme-root.ocean-light .jfx-decorator-content-container {
-    -fx-background-color: linear-gradient(to bottom right, -ocean-bg-start, -ocean-bg-end);
+    -fx-background-color: -ocean-page-background;
 }
 
 .ocean-theme-root.ocean-light .ocean-shell-page {
-    -fx-background-color: linear-gradient(to bottom right, -ocean-bg-start, -ocean-bg-end);
+    -fx-background-color: -ocean-page-background;
 }
 
 .ocean-theme-root.ocean-light .ocean-shell-sidebar,
@@ -1306,7 +1309,7 @@
 
 .ocean-theme-root.ocean-light .ocean-shell-content,
 .ocean-theme-root.ocean-light .ocean-launch-canvas {
-    -fx-background-color: linear-gradient(to bottom right, -ocean-bg-start, -ocean-bg-end);
+    -fx-background-color: -ocean-page-background;
 }
 
 .ocean-theme-root.ocean-light .ocean-launch-glow {
@@ -1903,11 +1906,7 @@
 .ocean-theme-root.ocean-palette-active .jfx-tool-bar,
 .ocean-theme-root.ocean-palette-active .jfx-tool-bar.background,
 .ocean-theme-root.ocean-palette-active .jfx-tool-bar.gray-background {
-    -fx-background-color: linear-gradient(to right,
-        -ocean-title-left,
-        -ocean-title-mid-left 33%,
-        -ocean-title-mid-right 67%,
-        -ocean-title-right);
+    -fx-background-color: -ocean-title-background;
 }
 
 .ocean-theme-root.ocean-palette-active .ocean-top-tab-active {
@@ -1946,28 +1945,23 @@
 }
 
 .ocean-theme-root.ocean-palette-active .jfx-decorator-content-container {
-    -fx-background-color: linear-gradient(to bottom right,
-        -ocean-bg-start,
-        -ocean-bg-end);
+    -fx-background-color: -ocean-page-background;
 }
 
 .ocean-theme-root.ocean-dark.ocean-theme-root .jfx-decorator-content-container {
-    -fx-background-color: linear-gradient(to bottom right,
-        -ocean-bg-start,
-        -ocean-bg-end);
+    -fx-background-color: -ocean-page-background;
 }
 
 /* PCL Nex keeps the navigation column and the content canvas as distinct
  * surfaces. Paint the canvas itself so it does not flatten into the window
  * background when a custom palette is active. */
 .ocean-theme-root.ocean-palette-active .ocean-shell-page {
-    -fx-background-color: -ocean-bg-end;
+    -fx-background-color: -ocean-page-background;
 }
 
 .ocean-theme-root.ocean-palette-active .ocean-shell-content,
 .ocean-theme-root.ocean-palette-active .ocean-launch-canvas {
-    -fx-background-color:
-        linear-gradient(to bottom right, -ocean-bg-start 0%, -ocean-bg-end 100%);
+    -fx-background-color: -ocean-page-background;
 }
 
 .ocean-theme-root.ocean-palette-active .ocean-shell-card-title,
@@ -3067,9 +3061,7 @@
 .ocean-theme-root .ocean-launch-canvas,
 .ocean-theme-root.ocean-light .ocean-launch-canvas,
 .ocean-theme-root.ocean-palette-active .ocean-launch-canvas {
-    -fx-background-color: linear-gradient(to bottom right,
-        -ocean-bg-start 0%,
-        -ocean-bg-end 100%);
+    -fx-background-color: -ocean-page-background;
 }
 
 .ocean-theme-root .ocean-launch-canvas-wash {
@@ -3449,7 +3441,7 @@
 /* Legacy Java plugin API. These controls inherit the live Ocean palette so
  * existing registered pages switch brightness together with the main shell. */
 .ocean-theme-root .ocean-api-page {
-    -fx-background-color: -ocean-bg-end;
+    -fx-background-color: -ocean-page-background;
 }
 
 .ocean-theme-root .ocean-api-card {

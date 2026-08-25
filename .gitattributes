@@ -1,4 +1,5 @@
 * text=auto eol=lf
+THIRD-PARTY-LICENSES/OpenPCL.txt -text whitespace=cr-at-eol
 
 *.png binary
 *.svg text eol=lf

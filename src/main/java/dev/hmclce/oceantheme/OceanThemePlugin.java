@@ -12,14 +12,19 @@ import org.jackhuang.hmcl.plugin.PluginManifest;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
+/// Owns Ocean Theme initialization, activation, and shutdown within the HMCL plugin lifecycle.
 @NotNullByDefault
 public final class OceanThemePlugin
 implements Plugin {
+    /// Manifest supplied during load, or `null` outside the loaded lifecycle.
     @Nullable
     private PluginManifest manifest;
+
+    /// Host context supplied during load, or `null` before the first load.
     @Nullable
     private PluginContext context;
 
+    /// Initializes persistent plugin services and registers the Ocean mode control.
     @Override
     public void onLoad(PluginContext context) {
         this.context = context;
@@ -54,12 +59,20 @@ implements Plugin {
         System.out.println("[Ocean Theme] lifecycle loaded; active Mixins=" + System.getProperty("hmcl.plugin.mixins.active", ""));
     }
 
+    /// Activates palette publication before scheduling decorator installation.
     @Override
     public void onEnable() {
+        long generation = OceanThemeService.activate();
         if (OceanThemeInstaller.isOceanMode()) {
             Platform.runLater(() -> {
+                if (!OceanThemeService.isActiveGeneration(generation)) {
+                    return;
+                }
                 OceanThemeInstaller.installCurrentDecorator();
-                OceanThemeService.applyCurrent();
+                if (!OceanThemeService.isActiveGeneration(generation)) {
+                    return;
+                }
+                OceanThemeService.applyCurrent(generation);
             });
         }
 
@@ -67,24 +80,29 @@ implements Plugin {
         System.out.println("[Ocean Theme] enabled");
     }
 
+    /// Stops all lifecycle-owned effects while retaining persisted and process rainbow state.
     @Override
     public void onDisable() {
-        OceanThemePlugin.stopToolboxEffects();
+        OceanThemePlugin.stopPluginEffects();
         // Don't immediately restore the decorator - wait for restart
         // This prevents visual glitches and ensures clean uninstallation
         System.out.println("[Ocean Theme] disabled; restart HMCL CE to fully remove Ocean Theme effects");
     }
 
+    /// Releases all lifecycle-owned effects and the loaded manifest reference.
     @Override
     public void onUnload() {
-        OceanThemePlugin.stopToolboxEffects();
+        OceanThemePlugin.stopPluginEffects();
         this.manifest = null;
     }
 
-    private static void stopToolboxEffects() {
+    /// Stops theme publication animations and page-independent toolbox effects.
+    private static void stopPluginEffects() {
+        OceanThemeService.stopAnimations();
         OceanToolboxEffects.stopAll();
     }
 
+    /// Returns the loaded plugin manifest.
     @Override
     public PluginManifest getManifest() {
         return Objects.requireNonNull(this.manifest, "Ocean Theme has not been loaded yet");
