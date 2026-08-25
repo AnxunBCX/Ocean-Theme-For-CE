@@ -528,17 +528,13 @@ final class OceanThemeService {
                     specialHueOffset = advanceSpecialHue(specialHueOffset, elapsedNanos);
                     if (now >= specialNextSurfaceRefreshNanos) {
                         refreshSpecialSurfaces(decorator);
+                        Palette resourcePalette = Palette.from(currentTheme(), darkMode, specialHueOffset);
+                        applyPaletteStyle(decorator, resourcePalette);
                         specialNextSurfaceRefreshNanos = now + SPECIAL_SURFACE_REFRESH_NANOS;
                     }
-                    // PayCat's flowing theme rewrites the complete ColorBrush1-8
-                    // resource set each tick.  Updating only a handful of
-                    // discovered Regions leaves lazily-created buttons,
-                    // ComboBox skins and native settings controls stuck on a
-                    // previous colour.  Publish the whole looked-up palette
-                    // first, then retain the direct Paint pass for controls
-                    // whose host CSS contains hard-coded backgrounds.
-                    Palette resourcePalette = Palette.from(currentTheme(), darkMode, specialHueOffset);
-                    applyPaletteStyle(decorator, resourcePalette);
+                    // The full looked-up palette still reaches every control at
+                    // the scan cadence; direct Paint updates keep visible large
+                    // surfaces smooth without invalidating all CSS every pulse.
                     AnimatedPalette palette = AnimatedPalette.from(darkMode, specialHueOffset);
                     applyAnimatedPalette(decorator, palette);
                 }

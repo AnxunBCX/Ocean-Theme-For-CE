@@ -58,8 +58,9 @@ final class OceanSpecialThemeFrameRateTest {
         });
     }
 
+    /// Verifies that flowing colors retain the complete remote palette without invalidating all CSS every pulse.
     @Test
-    void refreshesTheCompleteRainbowPaletteOnEveryJavaFxPulse() throws Exception {
+    void refreshesTheCompleteRainbowPaletteOnlyAtTheSurfaceScanCadence() throws Exception {
         assertEquals(60, OceanThemeService.specialTargetFramesPerSecond());
 
         String source = Files.readString(Path.of("src", "main", "java", "dev", "hmclce",
@@ -67,13 +68,16 @@ final class OceanSpecialThemeFrameRateTest {
         int animationStart = source.indexOf("new AnimationTimer()");
         int animationEnd = source.indexOf("static void applyAnimatedPalette(Region", animationStart);
         String animation = source.substring(animationStart, animationEnd);
+        int refreshStart = animation.indexOf("if (now >= specialNextSurfaceRefreshNanos)");
+        int refreshEnd = animation.indexOf("AnimatedPalette palette", refreshStart);
+        String periodicRefresh = animation.substring(refreshStart, refreshEnd);
 
         assertTrue(animation.contains("handle(long now)"));
         assertTrue(animation.contains("applyAnimatedPalette(decorator, palette);"));
-        assertTrue(animation.contains("applyPaletteStyle(decorator, resourcePalette);"),
-                "PayCat-compatible flowing colour must publish the full 1-8 palette every frame");
-        assertFalse(animation.contains("SPECIAL_ROOT_UPDATE_EVERY"),
-                "the full scene palette must not be throttled below the animation frame rate");
+        assertTrue(periodicRefresh.contains("applyPaletteStyle(decorator, resourcePalette);"),
+                "the low-frequency scan must still publish the complete PayCat-compatible palette");
+        assertFalse(animation.substring(refreshEnd).contains("applyPaletteStyle(decorator,"),
+                "a normal animation pulse must not invalidate CSS for the complete scene graph");
         assertTrue(source.contains("backgroundProperty().set("));
     }
 
