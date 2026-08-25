@@ -32,7 +32,7 @@ jobs:
           curl --fail --location --retry 3 \
             --output "$hmcl_jar" \
             'https://github.com/HMCL-Community/HMCL-CE/releases/download/v26.8-release.2/HMCL-CE-26.8-release.2.jar'
-          printf '%s  %s\n' '1c37d19bfcdfca08889abdc66f323886dead735ba6c37ab971bb5fd8c136b15a' "$hmcl_jar" | sha256sum --check --strict
+          printf '%s  %s\n' '8a91badee0e25438f9c5296bb80203870301044ed7ed6eebe9a10900bc8c0611' "$hmcl_jar" | sha256sum --check --strict
           echo "HMCL_JAR=$hmcl_jar" >> "$GITHUB_ENV"
       - name: Build NPL
         run: ./gradlew packageNpl
