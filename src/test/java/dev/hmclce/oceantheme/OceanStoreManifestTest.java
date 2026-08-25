@@ -35,7 +35,7 @@ final class OceanStoreManifestTest {
     private static final String REPOSITORY_URL = "https://github.com/AnxunBCX/Ocean-Theme-For-CE";
 
     /// Release version represented by the package and the store manifest.
-    private static final String VERSION = "1.0.0";
+    private static final String VERSION = "1.0.1";
 
     /// Deterministic package path produced by the release build.
     private static final Path PACKAGE_PATH = Path.of(
@@ -89,7 +89,7 @@ final class OceanStoreManifestTest {
         assertEquals("17", version.getRequiredJavaVersion());
         assertEquals("stable", version.getChannel());
         assertTrue(version.isRequiresRestart());
-        assertEquals("2026-08-24", version.getReleaseDate());
+        assertEquals("2026-08-25", version.getReleaseDate());
         assertEquals(
                 REPOSITORY_URL + "/releases/download/v" + VERSION + "/dev.hmclce.oceantheme-v" + VERSION + ".npl",
                 version.getPackageUrl()

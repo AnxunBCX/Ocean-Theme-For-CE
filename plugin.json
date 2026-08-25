@@ -2,7 +2,7 @@
   "schemaVersion": 4,
   "id": "dev.hmclce.oceantheme",
   "name": "Ocean Theme for HMCL CE",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "以 JavaFX 与 SpongePowered Mixin 为 HMCL CE 提供 Ocean 视觉与交互；PCL/PCL2-Nex 的源码与视觉设计仅作参考并保留致谢。",
   "author": "AnxunBCX",
   "icon": "icon.svg",

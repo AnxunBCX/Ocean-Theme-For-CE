@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "dev.hmclce"
-version = "1.0.0"
+version = "1.0.1"
 description = "JavaFX and Mixin based Ocean Theme plugin for HMCL CE"
 
 repositories {

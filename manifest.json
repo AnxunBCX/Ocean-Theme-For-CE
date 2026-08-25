@@ -8,17 +8,17 @@
   "readmeUrl": "https://raw.githubusercontent.com/AnxunBCX/Ocean-Theme-For-CE/main/README.md",
   "versions": [
     {
-      "version": "1.0.0",
-      "packageUrl": "https://github.com/AnxunBCX/Ocean-Theme-For-CE/releases/download/v1.0.0/dev.hmclce.oceantheme-v1.0.0.npl",
-      "sha256": "363315d91e18aa50fd82d27ea4af8468b03bffcf5359ea110deda6a736ce4063",
-      "size": 539965,
+      "version": "1.0.1",
+      "packageUrl": "https://github.com/AnxunBCX/Ocean-Theme-For-CE/releases/download/v1.0.1/dev.hmclce.oceantheme-v1.0.1.npl",
+      "sha256": "28c83b6d7ad2f446aa57e93a3a24037e01a359d25b8fff2caac278178b4fdffc",
+      "size": 732790,
       "pluginApiVersion": 4,
       "launcherVersion": ">=26.8-beta",
       "requiredJavaVersion": "17",
       "requiresRestart": true,
       "channel": "stable",
-      "releaseDate": "2026-08-24",
-      "releaseNotes": "Initial public MIT release for HMCL CE.",
+      "releaseDate": "2026-08-25",
+      "releaseNotes": "Adds the OpenPCL theme engine, theme 42, dark palette mapping, and stable rainbow page transitions.",
       "permissions": [
         "filesystem",
         "network",
