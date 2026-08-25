@@ -79,13 +79,15 @@ jobs:
             throw 'A published release already exists for this tag; published NPL bytes are immutable.'
           }
           if ($matchingReleases.Count -eq 0) {
-            gh release create $env:GITHUB_REF_NAME --repo $env:GITHUB_REPOSITORY --draft --title $env:GITHUB_REF_NAME --notes 'Community release pending manifest publication.'
+            $release = gh api --method POST "repos/$env:GITHUB_REPOSITORY/releases" `
+              -f tag_name="$env:GITHUB_REF_NAME" `
+              -f name="$env:GITHUB_REF_NAME" `
+              -F draft=true `
+              -f body='Community release pending manifest publication.' | ConvertFrom-Json
             if ($LASTEXITCODE -ne 0) { throw 'Failed to create draft GitHub Release.' }
-            $releases = @(gh api "repos/$env:GITHUB_REPOSITORY/releases?per_page=100" | ConvertFrom-Json)
-            $matchingReleases = @($releases | Where-Object { [string]$_.tag_name -ceq $env:GITHUB_REF_NAME })
+          } else {
+            $release = $matchingReleases[0]
           }
-          if ($matchingReleases.Count -ne 1) { throw 'Draft release was not found after creation.' }
-          $release = $matchingReleases[0]
           $assets = @($release.assets | Where-Object { [string]$_.name -ceq $env:PACKAGE_NAME })
           if ($assets.Count -gt 1) { throw 'Draft release contains duplicate NPL assets with the same name.' }
           if ($assets.Count -eq 1) {
@@ -110,8 +112,15 @@ jobs:
           } else {
             gh release upload $env:GITHUB_REF_NAME $env:PACKAGE_FILE --repo $env:GITHUB_REPOSITORY
             if ($LASTEXITCODE -ne 0) { throw 'Failed to upload the NPL to the draft release.' }
-            $release = gh api "repos/$env:GITHUB_REPOSITORY/releases/tags/$env:GITHUB_REF_NAME" | ConvertFrom-Json
-            $assets = @($release.assets | Where-Object { [string]$_.name -ceq $env:PACKAGE_NAME })
+            for ($attempt = 0; $attempt -lt 5 -and $assets.Count -eq 0; $attempt++) {
+              if ($attempt -gt 0) { Start-Sleep -Seconds 2 }
+              $releases = @(gh api "repos/$env:GITHUB_REPOSITORY/releases?per_page=100" | ConvertFrom-Json)
+              $matchingReleases = @($releases | Where-Object { [string]$_.tag_name -ceq $env:GITHUB_REF_NAME })
+              if ($matchingReleases.Count -eq 1) {
+                $release = $matchingReleases[0]
+                $assets = @($release.assets | Where-Object { [string]$_.name -ceq $env:PACKAGE_NAME })
+              }
+            }
           }
           if ($assets.Count -ne 1) { throw 'Draft release does not contain exactly one matching NPL asset.' }
           "release_id=$($release.id)" >> $env:GITHUB_OUTPUT
