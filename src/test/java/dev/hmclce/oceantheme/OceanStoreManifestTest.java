@@ -42,17 +42,17 @@ final class OceanStoreManifestTest {
             "build", "npl", "dev.hmclce.oceantheme-v" + VERSION + ".npl"
     );
 
-    /// Repository path of the verbatim OpenPCL license copy.
-    private static final Path OPENPCL_LICENSE_PATH = Path.of(
-            "THIRD-PARTY-LICENSES", "OpenPCL.txt"
+    /// Repository path of the verbatim PCL license copy.
+    private static final Path PCL_LICENSE_PATH = Path.of(
+            "THIRD-PARTY-LICENSES", "PCL.txt"
     );
 
-    /// Package entry that carries the verbatim OpenPCL license copy.
-    private static final String OPENPCL_LICENSE_ENTRY = "THIRD-PARTY-LICENSES/OpenPCL.txt";
+    /// Package entry that carries the verbatim PCL license copy.
+    private static final String PCL_LICENSE_ENTRY = "THIRD-PARTY-LICENSES/PCL.txt";
 
-    /// SHA-256 of OpenPCL commit 5e947bfa596fb893b0d0765f1f7f40fff938e9ec's LICENCE file.
-    private static final String OPENPCL_LICENSE_SHA256 =
-            "f0131d82a153c32f7f17e166ae5ec11791ac57551d9fc12240d88deea54d039e";
+    /// SHA-256 of Meloong-Git/PCL's upstream LICENCE file.
+    private static final String PCL_LICENSE_SHA256 =
+            "82a74e444215364581d20b6d51f3d5a3ab3c493fca8f9058fa3e89f657ca80f4";
 
     /// Verifies that the store manifest describes one installable package contract.
     @Test
@@ -106,14 +106,15 @@ final class OceanStoreManifestTest {
         assertFalse(readme.contains("不包含或移植其他启动器的源代码"));
         assertTrue(readme.contains("PCL2-Nex"));
         assertTrue(Files.isRegularFile(Path.of("NOTICE")));
-        assertTrue(notice.contains("OpenPCL: https://github.com/CortexaX/OpenPCL"));
-        assertTrue(notice.contains("Source commit: 5e947bfa596fb893b0d0765f1f7f40fff938e9ec"));
-        assertTrue(notice.contains("Copyright (c) 2026 CortexaX"));
+        assertFalse(notice.contains("OpenPCL"));
+        assertFalse(notice.contains("CortexaX"));
         assertTrue(notice.contains("Plain Craft Launcher 2/Modules/ModSecret.vb"));
         assertTrue(notice.contains("Plain Craft Launcher 2/Modules/Base/ModBase.vb"));
         assertTrue(notice.contains("Plain Craft Launcher 2/Images/Themes"));
-        assertTrue(notice.contains("Plain Craft Launcher (PCL): https://github.com/Meloong-Git/PCL"));
-        assertTrue(notice.contains("PCL2-Nex: https://github.com/PCL-Nex-Developer/PCL2-Nex"));
+        assertTrue(notice.contains("[Plain Craft Launcher (PCL)](https://github.com/Meloong-Git/PCL)"));
+        assertTrue(notice.contains("[PCL2-Nex](https://github.com/PCL-Nex-Developer/PCL2-Nex)"));
+        assertTrue(notice.contains("https://github.com/Meloong-Git/PCL/blob/master/LICENCE"));
+        assertTrue(notice.contains("THIRD-PARTY-LICENSES/PCL.txt"));
         assertTrue(notice.contains("This project is an independent HMCL CE plugin"));
         assertTrue(notice.contains("The MIT license applies only to copyrightable material for which "
                 + "the Ocean Theme contributors can grant that license."));
@@ -124,8 +125,8 @@ final class OceanStoreManifestTest {
     /// Verifies that MIT licensing and the attribution notice accompany both package layers.
     @Test
     void packagesThirdPartyNoticesWithTheBinary() throws Exception {
-        byte @Unmodifiable [] repositoryLicense = Files.readAllBytes(OPENPCL_LICENSE_PATH);
-        assertEquals(OPENPCL_LICENSE_SHA256, HexFormat.of().formatHex(
+        byte @Unmodifiable [] repositoryLicense = Files.readAllBytes(PCL_LICENSE_PATH);
+        assertEquals(PCL_LICENSE_SHA256, HexFormat.of().formatHex(
                 MessageDigest.getInstance("SHA-256").digest(repositoryLicense)));
 
         try (ZipFile packageZip = new ZipFile(PACKAGE_PATH.toFile())) {
@@ -134,7 +135,7 @@ final class OceanStoreManifestTest {
 
             byte @Unmodifiable [] packagedLicense;
             try (InputStream licenseBytes = packageZip.getInputStream(Objects.requireNonNull(
-                    packageZip.getEntry(OPENPCL_LICENSE_ENTRY)))) {
+                    packageZip.getEntry(PCL_LICENSE_ENTRY)))) {
                 packagedLicense = licenseBytes.readAllBytes();
             }
             assertArrayEquals(repositoryLicense, packagedLicense);
@@ -147,7 +148,7 @@ final class OceanStoreManifestTest {
 
             readRequiredJarEntry(pluginJar, "META-INF/NOTICE");
             readRequiredJarEntry(pluginJar, "META-INF/LICENSE");
-            assertArrayEquals(repositoryLicense, readRequiredJarEntry(pluginJar, OPENPCL_LICENSE_ENTRY));
+            assertArrayEquals(repositoryLicense, readRequiredJarEntry(pluginJar, PCL_LICENSE_ENTRY));
         }
     }
 
